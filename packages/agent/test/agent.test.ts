@@ -11,7 +11,7 @@ import {
   signingKeyFromSeed,
   type ReceiptClaims,
   type SigningKey,
-} from '@aittps/core';
+} from '@aittpsprotocol/core';
 import { asUntrustedData, createAgent } from '../src/index.ts';
 
 const vectors = JSON.parse(readFileSync(new URL('../../../test/vectors/vectors.json', import.meta.url), 'utf8'));

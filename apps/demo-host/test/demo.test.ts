@@ -1,5 +1,5 @@
 import { expect, it } from 'vitest';
-import { isSpam } from '@aittps/modbot';
+import { isSpam } from '@aittpsprotocol/modbot';
 import { runDemo } from '../src/run.ts';
 
 it('the ModBot demo runs end to end over real HTTP', async () => {

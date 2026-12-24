@@ -1,7 +1,7 @@
 import { PGlite } from '@electric-sql/pglite';
 import { describe, expect, it } from 'vitest';
-import { generateSigningKey, createAgentResolver, signRequest } from '@aittps/core';
-import { createMemoryStore, type Store } from '@aittps/communities';
+import { generateSigningKey, createAgentResolver, signRequest } from '@aittpsprotocol/core';
+import { createMemoryStore, type Store } from '@aittpsprotocol/communities';
 import { communitySuite } from '../../communities/test/suite.ts';
 import { createHost, createRateLimiter } from '../src/index.ts';
 import { serve } from '../src/node.ts';

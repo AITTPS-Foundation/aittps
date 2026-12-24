@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { canonicalize, type Json } from '@aittps/core';
+import { canonicalize, type Json } from '@aittpsprotocol/core';
 import {
   appendEvent,
   authorize,

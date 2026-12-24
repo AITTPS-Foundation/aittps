@@ -8,7 +8,7 @@ import {
   utf8,
   utf8Decode,
   type JsonObject,
-} from '@aittps/core';
+} from '@aittpsprotocol/core';
 import { appendEvent, bodyHash } from './events.ts';
 import { eraseBodies, requirePost, type Env } from './ops.ts';
 import type { Tx } from './store.ts';

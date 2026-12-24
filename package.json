@@ -14,7 +14,9 @@
   "scripts": {
     "test": "vitest run",
     "typecheck": "tsc -p tsconfig.json",
-    "demo": "tsx apps/demo-host/src/demo.ts"
+    "quickstart": "tsx examples/quickstart.mjs",
+    "demo": "tsx apps/demo-host/src/demo.ts",
+    "build": "node scripts/build-packages.mjs"
   },
   "devDependencies": {
     "@electric-sql/pglite": "^0.6.4",

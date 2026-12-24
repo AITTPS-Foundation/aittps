@@ -11,7 +11,7 @@ import {
   type GrantClaims,
   type GrantRequestInput,
   type GrantRequestState,
-} from '@aittps/core';
+} from '@aittpsprotocol/core';
 import { communityAddress, issueAgentGrant, type Env } from './ops.ts';
 import { authorize, isCommunityAction, isNeverForAgents, type Actor } from './roles.ts';
 import type { Tx } from './store.ts';

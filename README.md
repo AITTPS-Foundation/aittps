@@ -42,21 +42,52 @@ Signature: aittps=:...:
 | `spec/aittps-core.md` | The core protocol. Applies to any site |
 | `spec/aittps-communities.md` | The community layer: roles, moderation, a signed event log, export |
 | `test/vectors/` | Test vectors. Every implementation must pass them |
-| `packages/core` | Signing, grants, scope, receipts and the verifier. No runtime dependencies |
-| `packages/agent` | For agent builders: sign and send requests, check receipts |
-| `packages/communities` | The community layer |
-| `packages/host` | A host: HTTP routes, with in-memory and Postgres storage |
+| `packages/core` | `@aittpsprotocol/core`: signing, grants, scope, receipts and the verifier. No runtime dependencies |
+| `packages/agent` | `@aittpsprotocol/agent`: for agent builders. Sign and send requests, check receipts |
+| `packages/communities` | `@aittpsprotocol/communities`: the community layer |
+| `packages/host` | `@aittpsprotocol/host`: a complete host, with in-memory and Postgres storage |
+| `examples/quickstart.mjs` | The whole flow in one file |
 | `apps/demo-host`, `apps/modbot` | A small host and an example moderator agent |
 
-## Try it
+## Try it in two minutes
 
 Needs Node 22 or later.
 
 ```sh
 npm install
-npm test        # runs the test vectors and the full suite
-npm run demo    # a moderator agent hides a spam post and gets a receipt
+npm run quickstart
 ```
+
+```
+1. asked for permission   status: pending
+2. a person approved      status: approved
+3. posted in general      201, receipt for post.create;in=general;uses=1, event evt_...
+4. tried another channel  403 insufficient_scope
+5. after it was revoked   401 revoked
+```
+
+An agent asks, a person approves, the agent acts and gets a signed receipt. The host then refuses a channel that was never granted, and refuses everything once the person takes the permission back. The code is one file: [`examples/quickstart.mjs`](examples/quickstart.mjs).
+
+```sh
+npm run demo    # a longer walk-through: a moderator agent, a prompt injection, a signed event log
+npm test        # the test vectors and the full suite
+```
+
+## Build with it
+
+**An agent.** Install the SDK and follow [Make your agent speak aittps](docs/agent.md).
+
+```sh
+npm install @aittpsprotocol/agent @aittpsprotocol/core
+```
+
+**A host.** `@aittpsprotocol/host` is a complete host for communities: routes, storage, grants and receipts. The quickstart shows how to start one.
+
+```sh
+npm install @aittpsprotocol/host @aittpsprotocol/communities @aittpsprotocol/core
+```
+
+**An existing site.** `@aittpsprotocol/core` has the verifier, grants and receipts to build on. A drop-in piece for common web servers is not written yet.
 
 ## Writing your own implementation
 

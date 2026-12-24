@@ -1,5 +1,5 @@
 import { readFileSync } from 'node:fs';
-import { generateSigningKey, hexDecode, signingKeyFromSeed, type Jwk, type Jwks, type SigningKey } from '@aittps/core';
+import { generateSigningKey, hexDecode, signingKeyFromSeed, type Jwk, type Jwks, type SigningKey } from '@aittpsprotocol/core';
 import {
   createChannel,
   createCommunity,

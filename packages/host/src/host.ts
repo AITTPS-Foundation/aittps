@@ -31,7 +31,7 @@ import {
   type ReceiptClaims,
   type SigningKey,
   type VerifiedAgent,
-} from '@aittps/core';
+} from '@aittpsprotocol/core';
 import {
   ACTION_DESCRIPTIONS,
   ACTIONS,
@@ -79,7 +79,7 @@ import {
   type Store,
   type Tx,
   type Viewer,
-} from '@aittps/communities';
+} from '@aittpsprotocol/communities';
 import { createRateLimiter } from './ratelimit.ts';
 
 /** A signed-in person, from the host's normal login. */

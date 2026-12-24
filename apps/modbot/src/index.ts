@@ -1,7 +1,7 @@
 import http from 'node:http';
 import type { AddressInfo } from 'node:net';
-import { createAgent, createGrantRequester, type Agent } from '@aittps/agent';
-import { AGENT_MEDIA_TYPE, generateSigningKey, type AgentDocument, type GrantRequestState, type ReceiptClaims } from '@aittps/core';
+import { createAgent, createGrantRequester, type Agent } from '@aittpsprotocol/agent';
+import { AGENT_MEDIA_TYPE, generateSigningKey, type AgentDocument, type GrantRequestState, type ReceiptClaims } from '@aittpsprotocol/core';
 
 /**
  * ModBot's whole moderation policy. A keyword rule, not a model, so the demo gives the same

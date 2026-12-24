@@ -1,4 +1,4 @@
-import { AittpsError } from '@aittps/core';
+import { AittpsError } from '@aittpsprotocol/core';
 import type { Action, ChannelRow, CommunityRow, Role } from './types.ts';
 
 /** Who is acting. A person's actor comes from the login session, an agent's from section 7. */

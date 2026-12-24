@@ -1,4 +1,4 @@
-import { AittpsError } from '@aittps/core';
+import { AittpsError } from '@aittpsprotocol/core';
 import type {
   ChannelRow,
   CommunityRow,
@@ -14,7 +14,7 @@ import type {
   Store,
   Tx,
   PortableGrantRow,
-} from '@aittps/communities';
+} from '@aittpsprotocol/communities';
 
 type Row = Record<string, unknown>;
 

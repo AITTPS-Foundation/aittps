@@ -14,7 +14,7 @@ import {
   type JsonObject,
   type Jwks,
   type SigningKey,
-} from '@aittps/core';
+} from '@aittpsprotocol/core';
 import { appendEvent, eventHash, envelopeOf, rowToEvent, verifyChain } from './events.ts';
 import { communityId } from './genesis.ts';
 import { communityAddress, listAgents, type Env } from './ops.ts';

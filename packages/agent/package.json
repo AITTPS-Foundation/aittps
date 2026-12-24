@@ -1,5 +1,5 @@
 {
-  "name": "@aittps/agent",
+  "name": "@aittpsprotocol/agent",
   "version": "0.1.0",
   "private": true,
   "type": "module",
@@ -8,7 +8,7 @@
     ".": "./src/index.ts"
   },
   "dependencies": {
-    "@aittps/core": "*"
+    "@aittpsprotocol/core": "*"
   },
   "license": "Apache-2.0"
 }

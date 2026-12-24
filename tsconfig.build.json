@@ -1,0 +1,12 @@
+{
+  "extends": "./tsconfig.json",
+  "compilerOptions": {
+    "noEmit": false,
+    "declaration": true,
+    "rewriteRelativeImportExtensions": true,
+    "rootDir": "packages",
+    "outDir": ".build",
+    "sourceMap": false
+  },
+  "include": ["packages/core/src", "packages/agent/src", "packages/communities/src", "packages/host/src"]
+}

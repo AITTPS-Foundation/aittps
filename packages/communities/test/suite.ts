@@ -1,5 +1,5 @@
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
-import { AittpsError } from '@aittps/core';
+import { AittpsError } from '@aittpsprotocol/core';
 import {
   changeRole,
   createChannel,

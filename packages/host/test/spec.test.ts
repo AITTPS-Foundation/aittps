@@ -1,7 +1,7 @@
 import { readFileSync } from 'node:fs';
 import { expect, it } from 'vitest';
-import { createAgentResolver, generateSigningKey } from '@aittps/core';
-import { createMemoryStore } from '@aittps/communities';
+import { createAgentResolver, generateSigningKey } from '@aittpsprotocol/core';
+import { createMemoryStore } from '@aittpsprotocol/communities';
 import { createHost } from '../src/index.ts';
 
 const read = (name: string): string => readFileSync(new URL(`../../../spec/${name}`, import.meta.url), 'utf8');
@@ -60,7 +60,7 @@ it('the published action table is the host\'s action list', async () => {
 });
 
 it('the published error table is the error table in the code', async () => {
-  const { AittpsError } = await import('@aittps/core');
+  const { AittpsError } = await import('@aittpsprotocol/core');
   for (const [status, errors] of table(read('aittps-core.md'), '## 11. Errors')) {
     for (const code of (errors as string).split(',').map((e) => e.trim()).filter((e) => /^[a-z]+_[a-z_]+$/.test(e))) {
       expect(new AittpsError(code as never, 'x').status, code).toBe(Number(status));

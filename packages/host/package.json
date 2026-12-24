@@ -1,5 +1,5 @@
 {
-  "name": "@aittps/host",
+  "name": "@aittpsprotocol/host",
   "version": "0.1.0",
   "private": true,
   "type": "module",
@@ -10,8 +10,8 @@
     "./postgres": "./src/postgres.ts"
   },
   "dependencies": {
-    "@aittps/communities": "*",
-    "@aittps/core": "*"
+    "@aittpsprotocol/communities": "*",
+    "@aittpsprotocol/core": "*"
   },
   "peerDependencies": {
     "pg": ">=8"

@@ -20,7 +20,7 @@ import {
   type JsonObject,
   type Jwks,
   type SigningKey,
-} from '@aittps/core';
+} from '@aittpsprotocol/core';
 import { communityId, validateGenesis, validateKeySignature, verifyGenesis } from './genesis.ts';
 import type { Tx } from './store.ts';
 import { EVENT_TYPES, type CommunityEvent, type Envelope, type EventRow, type EventType, type Stub } from './types.ts';

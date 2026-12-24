@@ -1,5 +1,5 @@
 {
-  "name": "@aittps/demo-host",
+  "name": "@aittpsprotocol/demo-host",
   "version": "0.1.0",
   "private": true,
   "type": "module",
@@ -8,11 +8,11 @@
     ".": "./src/index.ts"
   },
   "dependencies": {
-    "@aittps/agent": "*",
-    "@aittps/communities": "*",
-    "@aittps/core": "*",
-    "@aittps/host": "*",
-    "@aittps/modbot": "*"
+    "@aittpsprotocol/agent": "*",
+    "@aittpsprotocol/communities": "*",
+    "@aittpsprotocol/core": "*",
+    "@aittpsprotocol/host": "*",
+    "@aittpsprotocol/modbot": "*"
   },
   "license": "Apache-2.0"
 }

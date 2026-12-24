@@ -1,6 +1,6 @@
-import { generateSigningKey, verifyReceipt, type ReceiptClaims } from '@aittps/core';
-import { createGenesis, verifyChain, type CommunityEvent, type InstalledAgent } from '@aittps/communities';
-import { startModBot, type Attempt } from '@aittps/modbot';
+import { generateSigningKey, verifyReceipt, type ReceiptClaims } from '@aittpsprotocol/core';
+import { createGenesis, verifyChain, type CommunityEvent, type InstalledAgent } from '@aittpsprotocol/communities';
+import { startModBot, type Attempt } from '@aittpsprotocol/modbot';
 import { startDemoHost } from './index.ts';
 
 export interface DemoResult {

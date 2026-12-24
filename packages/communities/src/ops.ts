@@ -14,7 +14,7 @@ import {
   type GrantClaims,
   type JsonObject,
   type SigningKey,
-} from '@aittps/core';
+} from '@aittpsprotocol/core';
 import { appendEvent, rowToEvent, rowToStub } from './events.ts';
 import { communityId, validateGenesis, validateKeySignature, verifyGenesis } from './genesis.ts';
 import { authorize, isCommunityAction, isNeverForAgents, PERSONAL_ACTIONS, rank, roleAllows, type Actor } from './roles.ts';

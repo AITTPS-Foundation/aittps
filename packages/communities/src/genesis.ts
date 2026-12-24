@@ -14,7 +14,7 @@ import {
   type Json,
   type Jwk,
   type SigningKey,
-} from '@aittps/core';
+} from '@aittpsprotocol/core';
 import { COMMUNITIES_VERSION, type Genesis, type KeySignature } from './types.ts';
 
 function bad(message: string): never {

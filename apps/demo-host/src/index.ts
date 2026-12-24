@@ -1,8 +1,8 @@
-import { createAgentResolver, generateSigningKey, randomToken, type Jwks } from '@aittps/core';
-import { createNodeFetcher } from '@aittps/core/node';
-import { createMemoryStore, type Store } from '@aittps/communities';
-import { createHost, type Host, type Session } from '@aittps/host';
-import { serve } from '@aittps/host/node';
+import { createAgentResolver, generateSigningKey, randomToken, type Jwks } from '@aittpsprotocol/core';
+import { createNodeFetcher } from '@aittpsprotocol/core/node';
+import { createMemoryStore, type Store } from '@aittpsprotocol/communities';
+import { createHost, type Host, type Session } from '@aittpsprotocol/host';
+import { serve } from '@aittpsprotocol/host/node';
 
 /** A signed-in person in the demo: sends requests with their session and CSRF token. */
 export interface Person {

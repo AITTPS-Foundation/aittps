@@ -8,7 +8,7 @@ import {
   type Jwks,
   type ReceiptClaims,
   type SigningKey,
-} from '@aittps/core';
+} from '@aittpsprotocol/core';
 
 export interface AgentOptions {
   /** The Agent URI. The agent document is served there. */

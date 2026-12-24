@@ -1,4 +1,4 @@
-import type { JsonObject, Jwk, Jwks } from '@aittps/core';
+import type { JsonObject, Jwk, Jwks } from '@aittpsprotocol/core';
 
 export const COMMUNITIES_VERSION = 'communities/1';
 

@@ -1,4 +1,4 @@
-import { AittpsError } from '@aittps/core';
+import { AittpsError } from '@aittpsprotocol/core';
 
 export interface RateLimiter {
   /** Counts one request against `key`. Throws `rate_limited` once `limit` is passed in the window. */

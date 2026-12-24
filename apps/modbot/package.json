@@ -1,5 +1,5 @@
 {
-  "name": "@aittps/modbot",
+  "name": "@aittpsprotocol/modbot",
   "version": "0.1.0",
   "private": true,
   "type": "module",
@@ -8,8 +8,8 @@
     ".": "./src/index.ts"
   },
   "dependencies": {
-    "@aittps/agent": "*",
-    "@aittps/core": "*"
+    "@aittpsprotocol/agent": "*",
+    "@aittpsprotocol/core": "*"
   },
   "license": "Apache-2.0"
 }

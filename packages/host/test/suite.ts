@@ -1,5 +1,5 @@
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
-import { createAgent, createGrantRequester, type Agent, type GrantRequester } from '@aittps/agent';
+import { createAgent, createGrantRequester, type Agent, type GrantRequester } from '@aittpsprotocol/agent';
 import {
   createAgentResolver,
   createIssuerDirectory,
@@ -14,8 +14,8 @@ import {
   type Jwk,
   type SigningKey,
   type Verifier,
-} from '@aittps/core';
-import { createGenesis, gunzip, signMove, verifyChain, verifyExport, type CommunityEvent, type Store } from '@aittps/communities';
+} from '@aittpsprotocol/core';
+import { createGenesis, gunzip, signMove, verifyChain, verifyExport, type CommunityEvent, type Store } from '@aittpsprotocol/communities';
 import { createHost, type Host, type Session } from '../src/index.ts';
 
 const ORIGIN = 'https://host.example';

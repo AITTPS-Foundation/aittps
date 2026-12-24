@@ -7,7 +7,7 @@ import {
   type GrantRequestInput,
   type GrantRequestState,
   type SigningKey,
-} from '@aittps/core';
+} from '@aittpsprotocol/core';
 
 export interface GrantRequesterOptions {
   /** The Agent URI. The agent document is served there. */
