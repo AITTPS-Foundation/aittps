@@ -1,7 +1,7 @@
 import http from 'node:http';
 import type { AddressInfo } from 'node:net';
 import { beforeEach, describe, expect, it } from 'vitest';
-import { createAgent } from '@aittpsprotocol/agent';
+import { createAgent, createGrantRequester } from '@aittpsprotocol/agent';
 import {
   createAgentResolver,
   generateSigningKey,
@@ -19,6 +19,7 @@ import { send, toRequest } from '../src/node.ts';
 const ORIGIN = 'https://shop.example';
 const AGENT = 'https://agents.example/helper';
 const SWITCH = 'https://switch.example';
+const OTHER = 'https://agents.example/other';
 const READ = 'shop.example:order.read';
 const CANCEL = 'shop.example:order.cancel';
 const REFUND = 'shop.example:order.refund';
@@ -30,10 +31,12 @@ let agentKey: SigningKey;
 let issuerKey: SigningKey;
 let issuerStatus: 'active' | 'revoked';
 let cancelled: { order: string; by: Permit }[];
+let siteOptions: Parameters<typeof createSite>[0];
+let otherAgent: { key: SigningKey; document: string };
 
 /** The site's own routes: the part a site owner writes. */
 async function route(req: Request): Promise<Response> {
-  const wellKnown = site.handle(req);
+  const wellKnown = site.handle(req) ?? (await site.ask(req));
   if (wellKnown) return wellKnown;
   const url = new URL(req.url);
   const order = /^\/orders\/(\w+)(\/cancel)?$/.exec(url.pathname);
@@ -80,7 +83,9 @@ beforeEach(async () => {
     keys: { keys: [agent.jwk] },
     requests: [READ, CANCEL],
   });
-  site = createSite({
+  const other = await generateSigningKey('other-2026-1');
+  otherAgent = { key: other.key, document: JSON.stringify({ version: 'aittps/1', id: OTHER, name: 'Other', operator: { name: 'Other Labs', contact: 'x@other.example' }, keys: { keys: [other.jwk] } }) };
+  siteOptions = {
     origin: ORIGIN,
     key: siteKey.key,
     jwk: siteKey.jwk,
@@ -93,6 +98,7 @@ beforeEach(async () => {
     resolver: createAgentResolver({
       clock: () => now,
       fetch: async (uri) => {
+        if (uri === OTHER) return { body: otherAgent.document };
         if (uri !== AGENT) throw new Error('not found');
         return { body: agentDocument };
       },
@@ -104,7 +110,8 @@ beforeEach(async () => {
     },
     agentPerMinute: 20,
     clock: () => now,
-  });
+  };
+  site = createSite(siteOptions);
 });
 
 describe('a site that speaks aittps', () => {
@@ -342,5 +349,77 @@ describe('on a Node server', () => {
     } finally {
       await new Promise<void>((resolve) => server.close(() => resolve()));
     }
+  });
+
+  describe('when an agent asks for permission itself', () => {
+    const asker = (id = AGENT, key = agentKey) => createGrantRequester({ id, key, fetch: route, clock: () => now, sleep: async () => {} });
+    beforeEach(() => {
+      site = createSite({ ...siteOptions, requests: { approveUrl: (id) => `${ORIGIN}/settings/agents/${id}`, perAgentPerHour: 5 } });
+    });
+
+    it('takes none unless switched on', async () => {
+      site = createSite(siteOptions);
+      expect(site.document().grant_requests).toBeUndefined();
+      expect(await site.ask(new Request(`${ORIGIN}/aittps/grant-requests`, { method: 'POST' }))).toBeUndefined();
+      await expect(asker().request({ resource: ORIGIN, scope: [CANCEL] })).rejects.toMatchObject({ code: 'invalid_request' });
+    });
+
+    it('grants nothing until a person approves, and then only what they approved', async () => {
+      const parsed = parseHostDocument(await (await route(new Request(`${ORIGIN}/.well-known/aittps`))).text(), ORIGIN);
+      expect(parsed.grant_requests).toBe(`${ORIGIN}/aittps/grant-requests`);
+
+      const asked = await asker().request({ resource: ORIGIN, scope: [READ, `${CANCEL};uses=5`], reason: 'I manage your orders.', lifetime: 3600 });
+      expect(asked).toMatchObject({ status: 'pending', resource: ORIGIN, approve: `${ORIGIN}/settings/agents/${asked.id}` });
+      expect(asked.grant).toBeUndefined();
+      expect((await asker().check(asked)).status).toBe('pending');
+
+      const shown = await site.request(asked.id);
+      expect(shown).toMatchObject({ request: { reason: 'I manage your orders.', scope: [READ, `${CANCEL};uses=5`] }, agent: { name: 'Helper', domain: 'agents.example' } });
+
+      await expect(site.approve(asked.id, { account: 'acct_1', scope: [REFUND] })).rejects.toMatchObject({ code: 'invalid_request' });
+      await expect(site.approve(asked.id, { account: 'acct_1', scope: [`${CANCEL};uses=6`] })).rejects.toMatchObject({ code: 'invalid_request' });
+      await expect(site.approve(asked.id, { account: 'acct_1', scope: [CANCEL] })).rejects.toMatchObject({ code: 'invalid_request' });
+      const approved = await site.approve(asked.id, { account: 'acct_1', scope: [`${CANCEL};uses=2`] });
+      expect(approved.exp).toBe(now + 3600);
+      await expect(site.approve(asked.id, { account: 'acct_1' })).rejects.toMatchObject({ code: 'not_found' });
+
+      const done = await asker().wait(asked);
+      expect(done).toMatchObject({ status: 'approved', granted: [`${CANCEL};uses=2`] });
+      const acted = await cancel(done.grant as string);
+      expect(acted.response.status).toBe(200);
+      expect(cancelled[0]!.by.account).toBe('acct_1');
+      expect(await errorOf(await agentFor(done.grant as string).fetch(`${ORIGIN}/orders/o1`, { scope: READ }))).toBe('insufficient_scope');
+
+      // Taken back: it can no longer be collected either.
+      expect(await site.revoke(approved.jti, 'acct_1')).toBe(true);
+      expect((await asker().check(asked)).status).toBe('expired');
+    });
+
+    it('keeps one agent out of another agent\'s request', async () => {
+      const asked = await asker().request({ resource: ORIGIN, scope: [CANCEL] });
+      await site.approve(asked.id, { account: 'acct_1' });
+      await expect(asker(OTHER, otherAgent.key).check(asked)).rejects.toMatchObject({ code: 'not_found' });
+      await expect(asker().check({ id: 'grq_nope', resource: ORIGIN })).rejects.toMatchObject({ code: 'not_found' });
+    });
+
+    it('refuses a request it should not show to a person', async () => {
+      await expect(asker().request({ resource: ORIGIN, scope: ['shop.example:store.delete'] })).rejects.toMatchObject({ code: 'invalid_request' });
+      await expect(asker().request({ resource: `${ORIGIN}/orders`, scope: [CANCEL] })).rejects.toMatchObject({ code: 'invalid_request' });
+      await expect(createGrantRequester({ id: AGENT, key: otherAgent.key, fetch: route, clock: () => now }).request({ resource: ORIGIN, scope: [CANCEL] })).rejects.toMatchObject({ code: 'invalid_identity' });
+
+      const first = await asker().request({ resource: ORIGIN, scope: [CANCEL] });
+      await expect(asker().request({ resource: ORIGIN, scope: [READ] })).rejects.toMatchObject({ code: 'invalid_request' });
+      expect(await site.deny(first.id)).toBe(true);
+      expect(await site.deny(first.id)).toBe(false);
+      expect((await asker().check(first)).status).toBe('denied');
+      expect(await site.request(first.id)).toBeUndefined();
+
+      // A request nobody decides runs out.
+      const second = await asker().request({ resource: ORIGIN, scope: [CANCEL] });
+      await expect(asker().request({ resource: ORIGIN, scope: [CANCEL] })).rejects.toMatchObject({ code: 'rate_limited' });
+      now += 8 * 24 * 60 * 60;
+      expect((await asker().check(second)).status).toBe('expired');
+      await expect(site.approve(second.id, { account: 'acct_1' })).rejects.toMatchObject({ code: 'not_found' });
+    });
   });
 });

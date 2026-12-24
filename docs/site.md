@@ -99,6 +99,31 @@ await site.revoke(jti, user.id);
 
 Show the agent's domain (`shown.domain`) beside its name. The name and operator are the agent's own claims; the domain is what the protocol proves.
 
+## Let agents ask
+
+With the steps above, a person has to add the agent on your site. To let an agent ask by itself, which is how agents using the [MCP server](mcp.md) work, switch requests on:
+
+```js
+const site = createSite({
+  // ...as before
+  requests: { approveUrl: (id) => `https://shop.example/settings/agents/${id}` },
+});
+
+// In your routing, beside site.handle:
+const answer = site.handle(request) ?? (await site.ask(request));
+if (answer) return answer;
+```
+
+An agent's request grants nothing. It waits for a person. `approveUrl` is a page of yours, behind your login, where they decide:
+
+```js
+const asked = await site.request(id);            // who is asking, and for what; undefined if already decided
+await site.approve(id, { account: user.id });    // or pass `scope` to approve less than was asked
+await site.deny(id);
+```
+
+A person may approve less than the agent asked for, never more. The agent collects the grant itself; you never handle it. Requests are kept in memory unless you pass `requests.store`.
+
 ## Keep the grants in your database
 
 By default grants live in memory: they are lost on restart and do not work across more than one server. For real use, pass your own `store`. It is nine small functions, listed as `SiteStore`. Two of them must be atomic in your database: `spend`, which counts a use, and `nonce`, which stops a request being replayed.
@@ -131,7 +156,6 @@ The signature covers the exact bytes of the body. Put these routes before `expre
 
 ## What this does not do yet
 
-- **Agents cannot ask for a grant by themselves.** A person adds the agent on your site. The complete host in `/host` supports asking; this piece does not yet.
 - **No retry protection.** An agent that repeats a request after a timeout repeats the action. Make your own change safe to repeat.
 - **The rate limit is per server**, held in memory.
 

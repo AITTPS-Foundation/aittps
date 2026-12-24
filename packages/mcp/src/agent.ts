@@ -28,7 +28,11 @@ export interface LocalAgentOptions {
   clock?: () => number;
   /** Replaceable for tests. Waits the given number of seconds. */
   sleep?: (seconds: number) => Promise<void>;
+  /** The site that hosts identities for agents whose owner has no address of their own. */
+  registry?: string;
 }
+
+export const DEFAULT_REGISTRY = 'https://www.aittps.com';
 
 /** Thrown when the agent has no identity yet. The message says how to set one up. */
 export class NotSetUpError extends Error {
@@ -147,8 +151,10 @@ export function createLocalAgent(opts: LocalAgentOptions) {
      * Creates the agent's key and identity. The private key is stored and never returned. The
      * result is the agent document, which the person publishes at `id`.
      */
-    async init(input: Omit<Identity, 'kid'> & { kid?: string }, force = false): Promise<AgentDocument> {
+    async init(input: Omit<Identity, 'kid'> & { kid?: string; hosted?: boolean }, force = false): Promise<AgentDocument> {
       if (store.identity() && !force) throw new Error('This agent already has an identity. Replacing it means a new key: every permission it holds stops working.');
+      const registry = opts.registry ?? DEFAULT_REGISTRY;
+      if (input.hosted && !input.id.startsWith(registry + '/agents/')) bad('A hosted identity lives under the registry\'s /agents/ address.');
       const url = parseAgentUri(input.id);
       if (url.protocol !== 'https:') throw new AittpsError('invalid_identity', 'The agent address must use https.');
       const kid = input.kid ?? `agent-${new Date(clock() * 1000).toISOString().slice(0, 10)}`;
@@ -160,6 +166,20 @@ export function createLocalAgent(opts: LocalAgentOptions) {
       if (identity.description !== undefined) document.description = identity.description;
       // The document must be one every site will accept, before anything is stored.
       const parsed = parseAgentDocument(JSON.stringify(document), input.id);
+      if (input.hosted) {
+        // The registry stores the public document. The key stays here, and is kept only once the name is ours.
+        const response = await send(new Request(registry + '/agents', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(document), redirect: 'manual' }));
+        if (response.status !== 201) {
+          let message = 'The registry refused this identity.';
+          try {
+            const answer = JSON.parse(await response.text()) as { message?: unknown };
+            if (typeof answer.message === 'string') message = answer.message.slice(0, 200);
+          } catch {
+            // Keep the default.
+          }
+          throw new AittpsError(response.status === 429 ? 'rate_limited' : 'invalid_request', message);
+        }
+      }
       store.saveIdentity(identity, seed);
       return parsed;
     },

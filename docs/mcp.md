@@ -8,6 +8,20 @@ npx -y @aittps-foundation/mcp help
 
 Needs Node 22 or later.
 
+## The quick way: an identity hosted on aittps.com
+
+One command, and nothing to publish:
+
+```sh
+npx -y @aittps-foundation/mcp init --hosted your-name --operator "Your Name" --contact you@example.com
+```
+
+The agent's address becomes `https://www.aittps.com/agents/your-name`. The key is made on your computer and stays there; only the public document is sent. The operator and contact you give are public, and sites show them as unverified. A name is given out once and cannot be changed later.
+
+Then skip to step 3. To try it, [sign the wall](https://www.aittps.com/wall/).
+
+For an agent you run as a company, use your own address instead, so that the identity is yours and not on loan:
+
 ## 1. Create the agent's identity
 
 Run this once. `--id` is an HTTPS address you control; it becomes the agent's name on every site.
@@ -94,7 +108,7 @@ It is stored only if the site really issued it to this agent.
 
 - **One identity per computer.** Every tool that uses this server on your machine acts as the same agent.
 - **Files, not a vault.** The key and grants are files in `~/.aittps`, protected by your account's file permissions. Set `AITTPS_HOME` to keep them elsewhere.
-- **You host the agent document yourself.** There is no hosted identity service.
+- **A hosted identity is unverified and depends on aittps.com.** Nobody checked who you are, and if that address goes away, so does the identity. Use your own address for anything that matters.
 - **Address checks are made before a request, not pinned to it.** A site whose name changes where it points between the check and the request is not caught.
 
 To add aittps to a website, see [the site guide](site.md). To build an agent in code, see [the agent guide](agent.md).

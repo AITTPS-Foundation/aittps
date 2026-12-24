@@ -3,18 +3,24 @@ import {
   createAgentResolver,
   createIssuerDirectory,
   createVerifier,
+  GRANT_REQUEST_MEDIA_TYPE,
   httpIssuerFetcher,
   isActionName,
+  isId,
   issueGrant,
   issueReceipt,
   MAX_GRANT_LIFETIME,
+  MAX_PENDING_SECONDS,
   newId,
   parseActionName,
   parseAgentUri,
+  parseGrantRequestInput,
   parseScope,
   randomToken,
+  scopeWithin,
   type AgentResolver,
   type GrantClaims,
+  type GrantRequestState,
   type HostDocument,
   type IssuerDirectory,
   type Jwk,
@@ -72,6 +78,57 @@ export interface SiteStore {
   nonce(agent: string, nonce: string, expires: number): Promise<boolean>;
   saveReceipt(receipt: SiteReceipt): Promise<void>;
   receipts(grant: string): Promise<SiteReceipt[]>;
+}
+
+/** A request for permission that an agent sent, as the site stores it. */
+export interface SiteRequest {
+  id: string;
+  agent: string;
+  agentName: string;
+  operator: string;
+  /** What the agent asked for. */
+  scope: string[];
+  /** The agent's own sentence. Its claim, not a fact. */
+  reason?: string;
+  /** How long the agent would like the grant to last, in seconds. */
+  lifetime?: number;
+  status: 'pending' | 'approved' | 'denied';
+  created: number;
+  /** After this a pending request can no longer be decided or collected. */
+  expires: number;
+  /** Set on approval: the claims of the grant, so the agent can collect it. */
+  grant?: GrantClaims;
+}
+
+/** Where a site keeps requests for permission. Needed only if the site takes them. */
+export interface SiteRequestStore {
+  createRequest(request: SiteRequest): Promise<void>;
+  request(id: string): Promise<SiteRequest | undefined>;
+  /** Replaces a stored request. */
+  saveRequest(request: SiteRequest): Promise<void>;
+  /** An agent's requests that are still pending and not past `now`. */
+  pendingFor(agent: string, now: number): Promise<SiteRequest[]>;
+}
+
+export function createMemorySiteRequestStore(): SiteRequestStore {
+  const requests = new Map<string, SiteRequest>();
+  const copy = (r: SiteRequest): SiteRequest => structuredClone(r);
+  return {
+    async createRequest(request) {
+      if (requests.has(request.id)) throw new Error('Request already exists.');
+      requests.set(request.id, copy(request));
+    },
+    async request(id) {
+      const found = requests.get(id);
+      return found ? copy(found) : undefined;
+    },
+    async saveRequest(request) {
+      requests.set(request.id, copy(request));
+    },
+    async pendingFor(agent, now) {
+      return [...requests.values()].filter((r) => r.agent === agent && r.status === 'pending' && r.expires > now).map(copy);
+    },
+  };
 }
 
 export function createMemorySiteStore(clock: () => number = () => Math.floor(Date.now() / 1000)): SiteStore {
@@ -186,6 +243,18 @@ export interface SiteOptions {
   issuers?: Record<string, string[]>;
   /** Replaceable for tests. */
   issuerDirectory?: IssuerDirectory;
+  /**
+   * Lets an agent ask for permission itself (aittps/1.1, section A1). The agent sends a signed
+   * request, which grants nothing; the site shows it to a signed-in person, who decides. Off
+   * unless set.
+   */
+  requests?: {
+    /** The page on this site where a person decides on request `id`. */
+    approveUrl: (id: string) => string;
+    store?: SiteRequestStore;
+    /** Requests one agent may send per hour. Default 10. */
+    perAgentPerHour?: number;
+  };
   /** Requests one agent may make per minute. Default 120. */
   agentPerMinute?: number;
   clock?: () => number;
@@ -203,6 +272,21 @@ export interface Site {
    * once to whoever sets the agent up and is not stored.
    */
   grant(input: { account: string; agent: string; scope: string[]; expiresIn?: number; exp?: number; principal?: 'human' | 'organization' }): Promise<{ jti: string; grant: string; exp: number; agent: AgentPreview }>;
+  /**
+   * Answers the two addresses agents use to ask for permission and to collect it:
+   * `POST /aittps/grant-requests` and `GET /aittps/grant-requests/{id}`. Returns undefined for
+   * any other request, and for every request if the site takes none.
+   */
+  ask(req: Request): Promise<Response | undefined>;
+  /** A request and who sent it, for the screen where a person decides. Undefined if there is none to decide. */
+  request(id: string): Promise<{ request: SiteRequest; agent: AgentPreview } | undefined>;
+  /**
+   * Approves a request. Call it only for a signed-in person who has just said yes. `scope` may
+   * be less than the agent asked for, never more. The agent collects the grant itself.
+   */
+  approve(id: string, input: { account: string; scope?: string[]; expiresIn?: number; principal?: 'human' | 'organization' }): Promise<{ jti: string; scope: string[]; exp: number }>;
+  /** Refuses a request. Returns false if there was none to decide. */
+  deny(id: string): Promise<boolean>;
   /** A person's own active grants. */
   grants(account: string): Promise<SiteGrant[]>;
   /** Takes a grant back. With `account`, only that person's own grant. Returns false if there was nothing to revoke. */
@@ -297,6 +381,11 @@ export function createSite(opts: SiteOptions): Site {
     }
   }
 
+  const asks = opts.requests;
+  const requestStore = asks ? (asks.store ?? createMemorySiteRequestStore()) : undefined;
+  const REQUESTS = opts.origin + '/aittps/grant-requests';
+  if (asks && !asks.approveUrl('grq_x').startsWith(opts.origin + '/')) throw new Error('approveUrl must return an address on this site.');
+
   const document = (): HostDocument => ({
     version: 'aittps/1',
     issuer: opts.origin,
@@ -307,6 +396,7 @@ export function createSite(opts: SiteOptions): Site {
     trusted_issuers: [opts.origin, ...Object.keys(issuers)],
     endpoints: (opts.endpoints ?? []).map((e) => ({ method: e.method, path: e.path, action: e.action })),
     actions: actions.map(([name, description]) => ({ name, description })),
+    ...(asks ? { grant_requests: REQUESTS } : {}),
   });
 
   async function preview(agent: string): Promise<AgentPreview> {
@@ -386,6 +476,80 @@ export function createSite(opts: SiteOptions): Site {
     };
   }
 
+  /** Checks what a person approved, stores the grant, and returns its claims. */
+  async function issue(input: Parameters<Site['grant']>[0]): Promise<{ claims: GrantClaims; shown: AgentPreview }> {
+    if (typeof input.account !== 'string' || input.account === '') throw new Error('A grant needs the account of the person giving it.');
+    const shown = await preview(input.agent);
+    if (!Array.isArray(input.scope) || input.scope.length < 1 || input.scope.length > 32) bad('A grant needs 1 to 32 scopes.');
+    const scope: string[] = [];
+    for (const entry of input.scope) {
+      if (typeof entry !== 'string') bad('Scope is not valid.');
+      const parsed = parseScope(entry);
+      if (!known.has(parsed.action)) bad(`${parsed.action} is not an action this site offers.`);
+      if (scope.includes(entry)) bad('A scope is listed twice.');
+      scope.push(entry);
+    }
+    const now = clock();
+    const exp = input.exp ?? now + (input.expiresIn ?? 30 * 24 * 60 * 60);
+    if (!Number.isSafeInteger(exp) || exp <= now) bad('The end date must be in the future.');
+    if (exp - now > MAX_GRANT_LIFETIME) bad('A grant can last at most 90 days.');
+    const claims: GrantClaims = {
+      iss: opts.origin,
+      // A new random value for every grant. The site's own ID for the person is never sent.
+      sub: 'pri_' + randomToken(),
+      aud: opts.origin,
+      agent: shown.agent,
+      scope,
+      iat: now,
+      exp,
+      jti: newId('grt', now * 1000),
+      principal: input.principal ?? 'human',
+    };
+    // Signing checks the claims and the size before anything is stored.
+    await issueGrant(claims, opts.key);
+    await store.createGrant({ jti: claims.jti, account: input.account, agent: shown.agent, agentName: shown.name, operator: shown.operator.name, scope, iat: now, exp, status: 'active' });
+    return { claims, shown };
+  }
+
+  // One fixed window per agent for new requests, held in memory.
+  const asked = new Map<string, { start: number; count: number }>();
+  function takeRequest(agent: string): void {
+    const now = clock();
+    if (asked.size > 10_000) for (const [k, w] of asked) if (now - w.start >= 3600) asked.delete(k);
+    let window = asked.get(agent);
+    if (!window || now - window.start >= 3600) {
+      window = { start: now, count: 0 };
+      asked.set(agent, window);
+    }
+    if (++window.count > (asks?.perAgentPerHour ?? 10)) {
+      throw new AittpsError('rate_limited', 'Too many requests for permission. Try again later.', { retryAfter: Math.max(1, window.start + 3600 - now) });
+    }
+  }
+
+  /** What the agent is told about its request. An approved one carries the grant. */
+  async function stateOf(request: SiteRequest): Promise<GrantRequestState> {
+    const now = clock();
+    const state: GrantRequestState = {
+      id: request.id,
+      status: request.status === 'pending' && request.expires <= now ? 'expired' : request.status,
+      resource: opts.origin,
+      scope: request.scope,
+      approve: (asks as NonNullable<typeof asks>).approveUrl(request.id),
+      expires: request.expires,
+      interval: 5,
+    };
+    if (state.status !== 'approved' || !request.grant) return state;
+    const stored = await store.grant(request.grant.jti);
+    if (!stored || stored.status !== 'active' || stored.exp <= now) {
+      // Approved, then taken back or run out before it was collected.
+      state.status = 'expired';
+      return state;
+    }
+    state.grant = await issueGrant(request.grant, opts.key);
+    state.granted = request.grant.scope;
+    return state;
+  }
+
   return {
     document,
     handle(req) {
@@ -397,47 +561,96 @@ export function createSite(opts: SiteOptions): Site {
     preview,
 
     async grant(input) {
-      if (typeof input.account !== 'string' || input.account === '') throw new Error('A grant needs the account of the person giving it.');
-      const shown = await preview(input.agent);
-      if (!Array.isArray(input.scope) || input.scope.length < 1 || input.scope.length > 32) bad('A grant needs 1 to 32 scopes.');
-      const scope: string[] = [];
-      for (const entry of input.scope) {
+      const issued = await issue(input);
+      return { jti: issued.claims.jti, grant: await issueGrant(issued.claims, opts.key), exp: issued.claims.exp, agent: issued.shown };
+    },
+
+    async ask(req) {
+      if (!asks || !requestStore) return undefined;
+      const url = new URL(req.url);
+      const address = url.origin + url.pathname;
+      const id = address.startsWith(REQUESTS + '/') ? address.slice(REQUESTS.length + 1) : undefined;
+      if (address !== REQUESTS && id === undefined) return undefined;
+      try {
+        if (id === undefined) {
+          if (req.method !== 'POST') return json(405, { error: 'invalid_request', message: 'Use POST.' }, { Allow: 'POST' });
+          const sender = await verifier.identify(req);
+          takeRequest(sender.agent);
+          let body: unknown;
+          try {
+            body = JSON.parse(new TextDecoder('utf-8', { fatal: true }).decode(sender.body));
+          } catch {
+            bad('Request body must be JSON.');
+          }
+          const input = parseGrantRequestInput(body, opts.origin);
+          if (input.resource !== opts.origin) bad('resource must be this site\'s origin.');
+          for (const entry of input.scope) {
+            const action = parseScope(entry).action;
+            if (!known.has(action)) bad(`${action} is not an action this site offers.`);
+          }
+          const now = clock();
+          if ((await requestStore.pendingFor(sender.agent, now)).length > 0) bad('This agent already has a request waiting here.');
+          const request: SiteRequest = {
+            id: newId('grq', now * 1000),
+            agent: sender.agent,
+            agentName: sender.document.name,
+            operator: sender.document.operator.name,
+            scope: input.scope,
+            status: 'pending',
+            created: now,
+            expires: now + MAX_PENDING_SECONDS,
+          };
+          if (input.reason !== undefined) request.reason = input.reason;
+          if (input.lifetime !== undefined) request.lifetime = input.lifetime;
+          await requestStore.createRequest(request);
+          return json(201, await stateOf(request), { 'Content-Type': GRANT_REQUEST_MEDIA_TYPE });
+        }
+        if (req.method !== 'GET') return json(405, { error: 'invalid_request', message: 'Use GET.' }, { Allow: 'GET' });
+        const sender = await verifier.identify(req);
+        rateLimit(sender.agent);
+        const found = isId('grq', id) ? await requestStore.request(id) : undefined;
+        // Another agent's request looks like it does not exist.
+        if (!found || found.agent !== sender.agent) throw new AittpsError('not_found', 'Grant request not found.');
+        return json(200, await stateOf(found), { 'Content-Type': GRANT_REQUEST_MEDIA_TYPE });
+      } catch (error) {
+        if (!(error instanceof AittpsError)) throw error;
+        return errorResponse(error);
+      }
+    },
+
+    async request(id) {
+      const found = requestStore && isId('grq', id) ? await requestStore.request(id) : undefined;
+      if (!found || found.status !== 'pending' || found.expires <= clock()) return undefined;
+      return { request: found, agent: await preview(found.agent) };
+    },
+
+    async approve(id, input) {
+      const found = requestStore && isId('grq', id) ? await requestStore.request(id) : undefined;
+      if (!requestStore || !found || found.status !== 'pending' || found.expires <= clock()) throw new AittpsError('not_found', 'There is no such request to decide.');
+      const scope = input.scope ?? found.scope;
+      const asked = found.scope.map(parseScope);
+      // A person may approve less than was asked, never more.
+      for (const entry of scope) {
         if (typeof entry !== 'string') bad('Scope is not valid.');
         const parsed = parseScope(entry);
-        if (!known.has(parsed.action)) bad(`${parsed.action} is not an action this site offers.`);
-        if (scope.includes(entry)) bad('A scope is listed twice.');
-        scope.push(entry);
+        if (!asked.some((wide) => scopeWithin(parsed, wide))) bad(`${entry} is more than the agent asked for.`);
       }
-      const now = clock();
-      const exp = input.exp ?? now + (input.expiresIn ?? 30 * 24 * 60 * 60);
-      if (!Number.isSafeInteger(exp) || exp <= now) bad('The end date must be in the future.');
-      if (exp - now > MAX_GRANT_LIFETIME) bad('A grant can last at most 90 days.');
-      const claims: GrantClaims = {
-        iss: opts.origin,
-        // A new random value for every grant. The site's own ID for the person is never sent.
-        sub: 'pri_' + randomToken(),
-        aud: opts.origin,
-        agent: shown.agent,
-        scope,
-        iat: now,
-        exp,
-        jti: newId('grt', now * 1000),
-        principal: input.principal ?? 'human',
-      };
-      const jwt = await issueGrant(claims, opts.key);
-      await store.createGrant({
-        jti: claims.jti,
-        account: input.account,
-        agent: shown.agent,
-        agentName: shown.name,
-        operator: shown.operator.name,
-        scope,
-        iat: now,
-        exp,
-        status: 'active',
-      });
-      return { jti: claims.jti, grant: jwt, exp, agent: shown };
+      const grant: Parameters<Site['grant']>[0] = { account: input.account, agent: found.agent, scope };
+      const lifetime = input.expiresIn ?? found.lifetime;
+      if (lifetime !== undefined) grant.expiresIn = lifetime;
+      if (input.principal !== undefined) grant.principal = input.principal;
+      const { claims } = await issue(grant);
+      await requestStore.saveRequest({ ...found, status: 'approved', grant: claims });
+      return { jti: claims.jti, scope: claims.scope, exp: claims.exp };
     },
+
+    async deny(id) {
+      const found = requestStore && isId('grq', id) ? await requestStore.request(id) : undefined;
+      if (!requestStore || !found || found.status !== 'pending' || found.expires <= clock()) return false;
+      await requestStore.saveRequest({ ...found, status: 'denied' });
+      return true;
+    },
+
 
     async grants(account) {
       const now = clock();
