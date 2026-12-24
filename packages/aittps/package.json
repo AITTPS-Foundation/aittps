@@ -1,0 +1,24 @@
+{
+  "name": "@aittps-foundation/aittps",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "aittps: an open protocol for AI agents that act on websites with permission and proof. Everything in one package.",
+  "exports": {
+    ".": "./src/index.ts",
+    "./core": "./src/core/index.ts",
+    "./core/node": "./src/core/node.ts",
+    "./agent": "./src/agent.ts",
+    "./communities": "./src/communities.ts",
+    "./host": "./src/host/index.ts",
+    "./host/node": "./src/host/node.ts",
+    "./host/postgres": "./src/host/postgres.ts"
+  },
+  "dependencies": {
+    "@aittpsprotocol/agent": "*",
+    "@aittpsprotocol/communities": "*",
+    "@aittpsprotocol/core": "*",
+    "@aittpsprotocol/host": "*"
+  },
+  "license": "Apache-2.0"
+}

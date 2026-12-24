@@ -5,10 +5,10 @@
 //
 // Both sides run in this one process so there is nothing to set up. In real use the host is a
 // website and the agent is a separate program; they talk over HTTPS.
-import { createAgent, createGrantRequester } from '@aittpsprotocol/agent';
-import { createGenesis, createMemoryStore } from '@aittpsprotocol/communities';
-import { createAgentResolver, generateSigningKey } from '@aittpsprotocol/core';
-import { createHost } from '@aittpsprotocol/host';
+import { createAgent, createGrantRequester } from '@aittps-foundation/aittps/agent';
+import { createGenesis, createMemoryStore } from '@aittps-foundation/aittps/communities';
+import { createAgentResolver, generateSigningKey } from '@aittps-foundation/aittps/core';
+import { createHost } from '@aittps-foundation/aittps/host';
 
 const HOST = 'https://host.example';
 const COMMUNITY = `${HOST}/c/demo`;

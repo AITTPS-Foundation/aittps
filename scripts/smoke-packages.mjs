@@ -1,6 +1,6 @@
-// Checks the packages the way an outside developer meets them: builds them, packs each one as
-// npm would publish it, installs the packed files into an empty folder, and runs the quickstart
-// there with plain Node.
+// Checks the package the way an outside developer meets it: builds it, packs it as npm would
+// publish it, installs the packed file into an empty folder, and runs the quickstart there with
+// plain Node.
 //
 //   node scripts/smoke-packages.mjs
 import { execFileSync, execSync } from 'node:child_process';
@@ -27,7 +27,7 @@ try {
   for (const expected of ['status: approved', '201, receipt for post.create', '403 insufficient_scope', '401 revoked']) {
     if (!output.includes(expected)) throw new Error(`The quickstart did not print "${expected}".`);
   }
-  console.log(`ok: ${tarballs.length} packed packages installed and the quickstart ran on them`);
+  console.log('ok: the packed package installed and the quickstart ran on it');
 } finally {
   rmSync(work, { recursive: true, force: true });
 }

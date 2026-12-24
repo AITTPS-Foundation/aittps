@@ -42,10 +42,11 @@ Signature: aittps=:...:
 | `spec/aittps-core.md` | The core protocol. Applies to any site |
 | `spec/aittps-communities.md` | The community layer: roles, moderation, a signed event log, export |
 | `test/vectors/` | Test vectors. Every implementation must pass them |
-| `packages/core` | `@aittpsprotocol/core`: signing, grants, scope, receipts and the verifier. No runtime dependencies |
-| `packages/agent` | `@aittpsprotocol/agent`: for agent builders. Sign and send requests, check receipts |
-| `packages/communities` | `@aittpsprotocol/communities`: the community layer |
-| `packages/host` | `@aittpsprotocol/host`: a complete host, with in-memory and Postgres storage |
+| `packages/core` | Signing, grants, scope, receipts and the verifier. No runtime dependencies |
+| `packages/agent` | For agent builders: sign and send requests, check receipts |
+| `packages/communities` | The community layer |
+| `packages/host` | A complete host, with in-memory and Postgres storage |
+| `packages/aittps` | The one package published to npm. It carries the four above |
 | `examples/quickstart.mjs` | The whole flow in one file |
 | `apps/demo-host`, `apps/modbot` | A small host and an example moderator agent |
 
@@ -75,19 +76,24 @@ npm test        # the test vectors and the full suite
 
 ## Build with it
 
-**An agent.** Install the SDK and follow [Make your agent speak aittps](docs/agent.md).
+Everything is in one package:
 
 ```sh
-npm install @aittpsprotocol/agent @aittpsprotocol/core
+npm install @aittps-foundation/aittps
 ```
 
-**A host.** `@aittpsprotocol/host` is a complete host for communities: routes, storage, grants and receipts. The quickstart shows how to start one.
+| Import | What it is for |
+|---|---|
+| `@aittps-foundation/aittps/agent` | An agent: sign and send requests, carry a grant, check receipts |
+| `@aittps-foundation/aittps/core` | A site that accepts agents: verify requests and grants, issue receipts |
+| `@aittps-foundation/aittps/host` | A complete host for communities: routes, storage, grants and receipts |
+| `@aittps-foundation/aittps/communities` | The community layer |
 
-```sh
-npm install @aittpsprotocol/host @aittpsprotocol/communities @aittpsprotocol/core
-```
+**An agent.** Follow [Make your agent speak aittps](docs/agent.md).
 
-**An existing site.** `@aittpsprotocol/core` has the verifier, grants and receipts to build on. A drop-in piece for common web servers is not written yet.
+**A host.** The quickstart shows how to start one.
+
+**An existing site.** `/core` has the verifier, grants and receipts to build on. A drop-in piece for common web servers is not written yet.
 
 ## Writing your own implementation
 

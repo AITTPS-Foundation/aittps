@@ -3,7 +3,7 @@
 This takes an agent from nothing to acting on a host with permission and a receipt. Every step below is in [`examples/quickstart.mjs`](../examples/quickstart.mjs), which you can run with `npm run quickstart`.
 
 ```sh
-npm install @aittpsprotocol/agent @aittpsprotocol/core
+npm install @aittps-foundation/aittps
 ```
 
 Needs Node 22 or later.
@@ -11,7 +11,7 @@ Needs Node 22 or later.
 ## 1. Give the agent a key
 
 ```js
-import { generateSigningKey } from '@aittpsprotocol/core';
+import { generateSigningKey } from '@aittps-foundation/aittps/core';
 
 const { key, jwk, seed } = await generateSigningKey('helper-2026-1');
 ```
@@ -39,7 +39,7 @@ The agent's identity is a URL you control, called its Agent URI. Serve this JSON
 ## 3. Ask for permission
 
 ```js
-import { createGrantRequester } from '@aittpsprotocol/agent';
+import { createGrantRequester } from '@aittps-foundation/aittps/agent';
 
 const requester = createGrantRequester({ id: 'https://agents.example/helper', key });
 
@@ -68,7 +68,7 @@ Only the agent that asked can collect it. `asked.granted` lists what was actuall
 ## 5. Act
 
 ```js
-import { createAgent } from '@aittpsprotocol/agent';
+import { createAgent } from '@aittps-foundation/aittps/agent';
 
 const agent = createAgent({ id: 'https://agents.example/helper', key, grant });
 
