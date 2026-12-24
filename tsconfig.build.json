@@ -13,6 +13,7 @@
     "packages/agent/src",
     "packages/communities/src",
     "packages/host/src",
-    "packages/site/src"
+    "packages/site/src",
+    "packages/mcp/src"
   ]
 }

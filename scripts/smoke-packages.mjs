@@ -33,7 +33,30 @@ try {
   for (const expected of ['200 {"order":"1001","status":"cancelled"}', 'receipt rcp_', '401 revoked']) {
     if (!siteOutput.includes(expected)) throw new Error(`The site example did not print "${expected}".`);
   }
-  console.log('ok: the packed package installed and both examples ran on it');
+  // The MCP server, started the way an MCP client starts it.
+  const home = join(work, 'home');
+  const env = { ...process.env, AITTPS_HOME: home };
+  const bin = join(work, 'node_modules', '@aittps-foundation', 'mcp', 'dist', 'cli.js');
+  execFileSync(process.execPath, [bin, 'init', '--id', 'https://agents.example/helper', '--name', 'Helper', '--operator', 'Example Labs', '--contact', 'security@agents.example'], { cwd: work, env, stdio: ['ignore', 'pipe', 'pipe'] });
+  writeFileSync(
+    join(work, 'mcp.mjs'),
+    `import { Client } from '@modelcontextprotocol/sdk/client/index.js';
+import { StdioClientTransport } from '@modelcontextprotocol/sdk/client/stdio.js';
+const client = new Client({ name: 'smoke', version: '0.0.0' });
+await client.connect(new StdioClientTransport({ command: process.execPath, args: [process.argv[2]], env: process.env }));
+const tools = (await client.listTools()).tools.map((t) => t.name).sort();
+const who = await client.callTool({ name: 'aittps_identity', arguments: {} });
+console.log(tools.length + ' tools: ' + tools.join(' '));
+console.log(JSON.parse(who.content[0].text).id);
+await client.close();
+`,
+  );
+  const mcpOutput = execFileSync(process.execPath, ['mcp.mjs', bin], { cwd: work, env, encoding: 'utf8' });
+  process.stdout.write(mcpOutput);
+  for (const expected of ['7 tools:', 'aittps_act', 'https://agents.example/helper']) {
+    if (!mcpOutput.includes(expected)) throw new Error(`The MCP server did not print "${expected}".`);
+  }
+  console.log('ok: the packed packages installed, both examples ran, and the MCP server answered');
 } finally {
   rmSync(work, { recursive: true, force: true });
 }

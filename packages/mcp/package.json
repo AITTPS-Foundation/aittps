@@ -1,0 +1,24 @@
+{
+  "name": "@aittpsprotocol/mcp",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "An MCP server that lets any MCP-capable agent act on aittps sites with permission and proof.",
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "dependencies": {
+    "@aittpsprotocol/agent": "*",
+    "@aittpsprotocol/core": "*",
+    "@modelcontextprotocol/sdk": "^1.32.3",
+    "zod": "^4.0.0"
+  },
+  "bin": {
+    "aittps-mcp": "./src/cli.ts"
+  },
+  "devDependencies": {
+    "@aittpsprotocol/communities": "*",
+    "@aittpsprotocol/host": "*"
+  },
+  "license": "Apache-2.0"
+}

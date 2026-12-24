@@ -47,6 +47,7 @@ Signature: aittps=:...:
 | `packages/communities` | The community layer |
 | `packages/host` | A complete host, with in-memory and Postgres storage |
 | `packages/site` | The piece that adds aittps to a website you already have |
+| `packages/mcp` | An MCP server that gives any MCP agent an aittps identity. Published as `@aittps-foundation/mcp` |
 | `packages/aittps` | The one package published to npm. It carries the four above |
 | `examples/quickstart.mjs` | The whole flow in one file |
 | `examples/site.mjs` | A small shop that lets a customer's agent cancel an order |
@@ -93,6 +94,8 @@ npm install @aittps-foundation/aittps
 | `@aittps-foundation/aittps/communities` | The community layer |
 
 **An agent.** Follow [Make your agent speak aittps](docs/agent.md).
+
+**An agent that speaks MCP**, such as Claude or Cursor. Add one server and write no code: [Give any MCP agent an aittps identity](docs/mcp.md).
 
 **A website you already have.** Follow [Add aittps to a website](docs/site.md). You keep your own routes, login and database; guarding a route is one call:
 

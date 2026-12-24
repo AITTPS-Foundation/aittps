@@ -1,10 +1,12 @@
-// Builds what is published to npm into build/aittps/, ready for `npm publish`.
+// Builds what is published to npm into build/aittps/ and build/mcp/, ready for `npm publish`.
 //
 //   node scripts/build-packages.mjs
 //
 // Inside this repository the code is four workspaces that run straight from TypeScript source.
 // What is published is one package, @aittps-foundation/aittps, as plain JavaScript with type
 // declarations. Each workspace becomes a subpath of it: /core, /agent, /site, /host, /communities.
+// The MCP server is a second package, @aittps-foundation/mcp, so that only people who want it
+// install what it needs.
 import { execFileSync } from 'node:child_process';
 import { cpSync, existsSync, mkdirSync, readdirSync, readFileSync, rmSync, statSync, writeFileSync } from 'node:fs';
 import { dirname, join, resolve } from 'node:path';
@@ -14,22 +16,26 @@ const root = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 const PARTS = ['core', 'agent', 'communities', 'host', 'site'];
 const own = JSON.parse(readFileSync(join(root, 'packages', 'aittps', 'package.json'), 'utf8'));
 const out = join(root, 'build', 'aittps');
+const mcp = JSON.parse(readFileSync(join(root, 'packages', 'mcp', 'package.json'), 'utf8'));
+const mcpOut = join(root, 'build', 'mcp');
 
 rmSync(join(root, '.build'), { recursive: true, force: true });
 rmSync(join(root, 'build'), { recursive: true, force: true });
 execFileSync(process.execPath, [join(root, 'node_modules', 'typescript', 'bin', 'tsc'), '-p', join(root, 'tsconfig.build.json')], { stdio: 'inherit' });
 
 for (const part of PARTS) cpSync(join(root, '.build', part, 'src'), join(out, 'dist', part), { recursive: true });
+cpSync(join(root, '.build', 'mcp', 'src'), join(mcpOut, 'dist'), { recursive: true });
 rmSync(join(root, '.build'), { recursive: true, force: true });
 
-// Inside the one package, a part reaches another part through the package's own name.
-(function rewrite(dir) {
+// Inside the one package, a part reaches another part through the package's own name. The MCP
+// server reaches them the same way, as an ordinary dependency.
+for (const dist of [join(out, 'dist'), join(mcpOut, 'dist')]) (function rewrite(dir) {
   for (const name of readdirSync(dir)) {
     const p = join(dir, name);
     if (statSync(p).isDirectory()) rewrite(p);
     else writeFileSync(p, readFileSync(p, 'utf8').replaceAll("'@aittpsprotocol/", `'${own.name}/`).replaceAll('"@aittpsprotocol/', `"${own.name}/`));
   }
-})(join(out, 'dist'));
+})(dist);
 
 const entry = (file) => ({ types: `./dist/${file}.d.ts`, default: `./dist/${file}.js` });
 const pkg = {
@@ -137,4 +143,43 @@ const { response, receipt } = await agent.fetch('https://host.example/c/demo/cha
 Apache-2.0.
 `,
 );
-console.log(`built ${own.name}@${own.version}`);
+// ---- the MCP server ----
+const mcpName = '@aittps-foundation/mcp';
+if (!readFileSync(join(mcpOut, 'dist', 'cli.js'), 'utf8').startsWith('#!/usr/bin/env node')) throw new Error('The MCP entry lost its first line.');
+writeFileSync(
+  join(mcpOut, 'package.json'),
+  JSON.stringify(
+    {
+      name: mcpName,
+      version: mcp.version,
+      description: mcp.description,
+      license: 'Apache-2.0',
+      homepage: 'https://aittps.com/docs/mcp/',
+      repository: pkg.repository,
+      bugs: pkg.bugs,
+      keywords: ['aittps', 'mcp', 'mcp-server', 'model-context-protocol', 'ai-agents', 'authorization'],
+      type: 'module',
+      engines: { node: '>=22' },
+      bin: { 'aittps-mcp': './dist/cli.js' },
+      exports: { '.': { types: './dist/index.d.ts', default: './dist/index.js' } },
+      files: ['dist', 'README.md', 'LICENSE', 'NOTICE'],
+      dependencies: {
+        [own.name]: '^' + own.version,
+        '@modelcontextprotocol/sdk': mcp.dependencies['@modelcontextprotocol/sdk'],
+        zod: mcp.dependencies.zod,
+      },
+      publishConfig: { access: 'public' },
+    },
+    null,
+    2,
+  ) + '\n',
+);
+for (const name of ['LICENSE', 'NOTICE']) if (existsSync(join(out, name))) cpSync(join(out, name), join(mcpOut, name));
+const guide = [join('public', 'docs', 'mcp.md'), join('docs', 'mcp.md')].map((p) => join(root, p)).find(existsSync);
+if (!guide) throw new Error('The MCP guide is missing.');
+writeFileSync(
+  join(mcpOut, 'README.md'),
+  readFileSync(guide, 'utf8').replaceAll('](site.md)', '](https://aittps.com/docs/site/)').replaceAll('](agent.md)', '](https://aittps.com/docs/agent/)') +
+    '\n## Status\n\n`aittps/1` is a **draft for public review**. It has not had an independent security review yet. Do not rely on it to protect anything important until it has.\n\n## License\n\nApache-2.0.\n',
+);
+console.log(`built ${own.name}@${own.version} and ${mcpName}@${mcp.version}`);
