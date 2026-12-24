@@ -1,0 +1,12 @@
+{
+  "name": "@aittps/core",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "aittps/1 core: encoding, keys, signatures, scope, grants, receipts, verifier. No runtime dependencies.",
+  "exports": {
+    ".": "./src/index.ts",
+    "./node": "./src/node/fetcher.ts"
+  },
+  "license": "Apache-2.0"
+}

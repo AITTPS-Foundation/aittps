@@ -1,0 +1,417 @@
+{
+  "note": "TEST KEYS ONLY. Never use these seeds outside tests.",
+  "clock_now": 1798106521,
+  "keys": {
+    "agent": {
+      "seed_hex": "0101010101010101010101010101010101010101010101010101010101010101",
+      "public_jwk": {
+        "alg": "EdDSA",
+        "crv": "Ed25519",
+        "kid": "agent-2026-1",
+        "kty": "OKP",
+        "use": "sig",
+        "x": "iojj3XQJ8ZX9UtstPLpdcspnCb8dlBIb83SIAbQPb1w"
+      }
+    },
+    "host": {
+      "seed_hex": "0202020202020202020202020202020202020202020202020202020202020202",
+      "public_jwk": {
+        "alg": "EdDSA",
+        "crv": "Ed25519",
+        "kid": "host-2026-1",
+        "kty": "OKP",
+        "use": "sig",
+        "x": "gTl3Dqh9F19Wo1Rmw0x-zMuNipG07jeiXfYPW4_Js5Q"
+      }
+    },
+    "owner": {
+      "seed_hex": "0303030303030303030303030303030303030303030303030303030303030303",
+      "public_jwk": {
+        "alg": "EdDSA",
+        "crv": "Ed25519",
+        "kid": "owner-1",
+        "kty": "OKP",
+        "use": "sig",
+        "x": "7UkoxijRwsbq6QM4kFmVYSlZJzpcY_k2NsFGFKyHN9E"
+      }
+    },
+    "recovery": {
+      "seed_hex": "0404040404040404040404040404040404040404040404040404040404040404",
+      "public_jwk": {
+        "alg": "EdDSA",
+        "crv": "Ed25519",
+        "kid": "owner-recovery-1",
+        "kty": "OKP",
+        "use": "sig",
+        "x": "ypOsFwUYcHHWe4PH_w7-gQjo7EUwV113JoeTM9vavnw"
+      }
+    }
+  },
+  "jcs": [
+    {
+      "input": {
+        "b": 2,
+        "a": [
+          true,
+          null,
+          "é\"\n"
+        ],
+        "C": {
+          "z": 1,
+          "y": "x"
+        }
+      },
+      "output": "{\"C\":{\"y\":\"x\",\"z\":1},\"a\":[true,null,\"é\\\"\\n\"],\"b\":2}"
+    }
+  ],
+  "genesis": {
+    "object": {
+      "created": 1798106400,
+      "name": "Demo",
+      "nonce": "BQUFBQUFBQUFBQUFBQUFBQ",
+      "owner_keys": [
+        {
+          "alg": "EdDSA",
+          "crv": "Ed25519",
+          "kid": "owner-1",
+          "kty": "OKP",
+          "use": "sig",
+          "x": "7UkoxijRwsbq6QM4kFmVYSlZJzpcY_k2NsFGFKyHN9E"
+        },
+        {
+          "alg": "EdDSA",
+          "crv": "Ed25519",
+          "kid": "owner-recovery-1",
+          "kty": "OKP",
+          "use": "sig",
+          "x": "ypOsFwUYcHHWe4PH_w7-gQjo7EUwV113JoeTM9vavnw"
+        }
+      ],
+      "type": "community.created",
+      "version": "communities/1"
+    },
+    "jcs": "{\"created\":1798106400,\"name\":\"Demo\",\"nonce\":\"BQUFBQUFBQUFBQUFBQUFBQ\",\"owner_keys\":[{\"alg\":\"EdDSA\",\"crv\":\"Ed25519\",\"kid\":\"owner-1\",\"kty\":\"OKP\",\"use\":\"sig\",\"x\":\"7UkoxijRwsbq6QM4kFmVYSlZJzpcY_k2NsFGFKyHN9E\"},{\"alg\":\"EdDSA\",\"crv\":\"Ed25519\",\"kid\":\"owner-recovery-1\",\"kty\":\"OKP\",\"use\":\"sig\",\"x\":\"ypOsFwUYcHHWe4PH_w7-gQjo7EUwV113JoeTM9vavnw\"}],\"type\":\"community.created\",\"version\":\"communities/1\"}",
+    "community_id": "aittps:c:7aktlgagenwyf7kbx4pqnx5aiaotnseq7rq2codknofgx3qnguua",
+    "owner_sig": "82VSpvcdXYAQaN8nxwV4XbEvqJeDNIGmw8QY09XNfg42uC0B3LILpO2zg2T1TE7CeMwHv-pOBVROC7OZ8apjDg"
+  },
+  "events": [
+    {
+      "event": {
+        "author": "mem_owner",
+        "author_kind": "human",
+        "body_hash": "sha256:r4iLpCYSRlBlhrUN29OfJueQLscydiKaSNH2jTEQ7U4",
+        "channel": null,
+        "community": "aittps:c:7aktlgagenwyf7kbx4pqnx5aiaotnseq7rq2codknofgx3qnguua",
+        "id": "evt_01KD7TESTG0000000000000000",
+        "prev": null,
+        "seq": 0,
+        "time": 1798106400,
+        "type": "community.created",
+        "body": {
+          "genesis": {
+            "created": 1798106400,
+            "name": "Demo",
+            "nonce": "BQUFBQUFBQUFBQUFBQUFBQ",
+            "owner_keys": [
+              {
+                "alg": "EdDSA",
+                "crv": "Ed25519",
+                "kid": "owner-1",
+                "kty": "OKP",
+                "use": "sig",
+                "x": "7UkoxijRwsbq6QM4kFmVYSlZJzpcY_k2NsFGFKyHN9E"
+              },
+              {
+                "alg": "EdDSA",
+                "crv": "Ed25519",
+                "kid": "owner-recovery-1",
+                "kty": "OKP",
+                "use": "sig",
+                "x": "ypOsFwUYcHHWe4PH_w7-gQjo7EUwV113JoeTM9vavnw"
+              }
+            ],
+            "type": "community.created",
+            "version": "communities/1"
+          },
+          "owner_sig": {
+            "kid": "owner-1",
+            "sig": "82VSpvcdXYAQaN8nxwV4XbEvqJeDNIGmw8QY09XNfg42uC0B3LILpO2zg2T1TE7CeMwHv-pOBVROC7OZ8apjDg"
+          }
+        },
+        "body_salt": "BgYGBgYGBgYGBgYGBgYGBg",
+        "host_sig": {
+          "kid": "host-2026-1",
+          "sig": "RgjZzGdugcUkKVdAo8Eu1rZJ6Eh8SB_6upYPWRtQtbADJX6AijFrbCQYL5afsH03KnHljFg0621uXHIjMz-HAQ"
+        }
+      },
+      "envelope_jcs": "{\"author\":\"mem_owner\",\"author_kind\":\"human\",\"body_hash\":\"sha256:r4iLpCYSRlBlhrUN29OfJueQLscydiKaSNH2jTEQ7U4\",\"channel\":null,\"community\":\"aittps:c:7aktlgagenwyf7kbx4pqnx5aiaotnseq7rq2codknofgx3qnguua\",\"id\":\"evt_01KD7TESTG0000000000000000\",\"prev\":null,\"seq\":0,\"time\":1798106400,\"type\":\"community.created\"}",
+      "event_hash": "sha256:gwANHbULwPU3S918QW668HVGa1ZUZJGvHJmamOw6aLs"
+    },
+    {
+      "event": {
+        "author": "mem_4f8a",
+        "author_kind": "human",
+        "body_hash": "sha256:bgH8fx4IiPAhUv89Q_v5xAEpx6-oeMym2tpw909c1gM",
+        "channel": "general",
+        "community": "aittps:c:7aktlgagenwyf7kbx4pqnx5aiaotnseq7rq2codknofgx3qnguua",
+        "id": "evt_01KD7TESTP0000000000000000",
+        "prev": "sha256:gwANHbULwPU3S918QW668HVGa1ZUZJGvHJmamOw6aLs",
+        "seq": 1,
+        "time": 1798106460,
+        "type": "post.created",
+        "body": {
+          "text": "Buy followers now"
+        },
+        "body_salt": "BwcHBwcHBwcHBwcHBwcHBw",
+        "host_sig": {
+          "kid": "host-2026-1",
+          "sig": "uiJ2pUTDH_TP_VLfliNr0u-3BAbh-ScBEUv0uvuQ1s8wqb0fBwyOmNvdGjjFb4bApgPAS7LCgsRwY9PYXq-rDQ"
+        }
+      },
+      "envelope_jcs": "{\"author\":\"mem_4f8a\",\"author_kind\":\"human\",\"body_hash\":\"sha256:bgH8fx4IiPAhUv89Q_v5xAEpx6-oeMym2tpw909c1gM\",\"channel\":\"general\",\"community\":\"aittps:c:7aktlgagenwyf7kbx4pqnx5aiaotnseq7rq2codknofgx3qnguua\",\"id\":\"evt_01KD7TESTP0000000000000000\",\"prev\":\"sha256:gwANHbULwPU3S918QW668HVGa1ZUZJGvHJmamOw6aLs\",\"seq\":1,\"time\":1798106460,\"type\":\"post.created\"}",
+      "event_hash": "sha256:kdDN3jYr_9XBRXD8e7PfImDLvJCr8ZOdYQ-_-vb0BI4"
+    },
+    {
+      "event": {
+        "author": "https://agents.example/modbot/7f3a",
+        "author_kind": "agent",
+        "body_hash": "sha256:vn4Zp2AQKwBZ3zFzUO-HX3LElksvMwcMQEvuLTJucI4",
+        "channel": "general",
+        "community": "aittps:c:7aktlgagenwyf7kbx4pqnx5aiaotnseq7rq2codknofgx3qnguua",
+        "id": "evt_01KD7TESTH0000000000000000",
+        "prev": "sha256:kdDN3jYr_9XBRXD8e7PfImDLvJCr8ZOdYQ-_-vb0BI4",
+        "seq": 2,
+        "time": 1798106520,
+        "type": "post.hidden",
+        "body": {
+          "grant": "grt_test1",
+          "reason": "spam",
+          "target": "evt_01KD7TESTP0000000000000000"
+        },
+        "body_salt": "CQkJCQkJCQkJCQkJCQkJCQ",
+        "host_sig": {
+          "kid": "host-2026-1",
+          "sig": "XlYiVQNY3KJzg4WUjNTJPoCrsYfZ9ul7KN4f-FInol1OudgG6AdJexIHcv5NphZcLGOGwBgJujWvd2hKLpfmDQ"
+        }
+      },
+      "envelope_jcs": "{\"author\":\"https://agents.example/modbot/7f3a\",\"author_kind\":\"agent\",\"body_hash\":\"sha256:vn4Zp2AQKwBZ3zFzUO-HX3LElksvMwcMQEvuLTJucI4\",\"channel\":\"general\",\"community\":\"aittps:c:7aktlgagenwyf7kbx4pqnx5aiaotnseq7rq2codknofgx3qnguua\",\"id\":\"evt_01KD7TESTH0000000000000000\",\"prev\":\"sha256:kdDN3jYr_9XBRXD8e7PfImDLvJCr8ZOdYQ-_-vb0BI4\",\"seq\":2,\"time\":1798106520,\"type\":\"post.hidden\"}",
+      "event_hash": "sha256:0zIR03bJkhwdw2QG-RZ1xjc3nf3Zg4WwG8qkvem9N84"
+    }
+  ],
+  "grant": {
+    "claims": {
+      "agent": "https://agents.example/modbot/7f3a",
+      "aud": "https://host.example/c/demo",
+      "community": "aittps:c:7aktlgagenwyf7kbx4pqnx5aiaotnseq7rq2codknofgx3qnguua",
+      "exp": 1800698400,
+      "iat": 1798106400,
+      "iss": "https://host.example",
+      "jti": "grt_test1",
+      "principal": "community",
+      "scope": [
+        "post.read;in=general",
+        "post.hide;in=general;uses=100"
+      ],
+      "sub": "pri_k2m9"
+    },
+    "jwt": "eyJhbGciOiJFZERTQSIsImtpZCI6Imhvc3QtMjAyNi0xIiwidHlwIjoiYWl0dHBzLWdyYW50K2p3dCJ9.eyJhZ2VudCI6Imh0dHBzOi8vYWdlbnRzLmV4YW1wbGUvbW9kYm90LzdmM2EiLCJhdWQiOiJodHRwczovL2hvc3QuZXhhbXBsZS9jL2RlbW8iLCJjb21tdW5pdHkiOiJhaXR0cHM6Yzo3YWt0bGdhZ2Vud3lmN2tieDRwcW54NWFpYW90bnNlcTdycTJjb2Rrbm9mZ3gzcW5ndXVhIiwiZXhwIjoxODAwNjk4NDAwLCJpYXQiOjE3OTgxMDY0MDAsImlzcyI6Imh0dHBzOi8vaG9zdC5leGFtcGxlIiwianRpIjoiZ3J0X3Rlc3QxIiwicHJpbmNpcGFsIjoiY29tbXVuaXR5Iiwic2NvcGUiOlsicG9zdC5yZWFkO2luPWdlbmVyYWwiLCJwb3N0LmhpZGU7aW49Z2VuZXJhbDt1c2VzPTEwMCJdLCJzdWIiOiJwcmlfazJtOSJ9.RenmliT_XJf6mabJJ1t433Axd5Ad8JCyfmXYGhNxCz_up8YPZTJQ7grOuOz1ONQai3ZEWJYshDPPNsX9O0jvAA"
+  },
+  "signed_request": {
+    "method": "POST",
+    "url": "https://host.example/c/demo/posts/evt_01KD7TESTP0000000000000000/hide",
+    "body": "{\"reason\":\"spam\"}",
+    "headers": {
+      "Content-Type": "application/json",
+      "Content-Digest": "sha-256=:AjnK7MJ7RbciNcoBag9L/bfFpxjTDTLmTLiAT2PWihY=:",
+      "Agent": "https://agents.example/modbot/7f3a",
+      "On-Behalf-Of": "eyJhbGciOiJFZERTQSIsImtpZCI6Imhvc3QtMjAyNi0xIiwidHlwIjoiYWl0dHBzLWdyYW50K2p3dCJ9.eyJhZ2VudCI6Imh0dHBzOi8vYWdlbnRzLmV4YW1wbGUvbW9kYm90LzdmM2EiLCJhdWQiOiJodHRwczovL2hvc3QuZXhhbXBsZS9jL2RlbW8iLCJjb21tdW5pdHkiOiJhaXR0cHM6Yzo3YWt0bGdhZ2Vud3lmN2tieDRwcW54NWFpYW90bnNlcTdycTJjb2Rrbm9mZ3gzcW5ndXVhIiwiZXhwIjoxODAwNjk4NDAwLCJpYXQiOjE3OTgxMDY0MDAsImlzcyI6Imh0dHBzOi8vaG9zdC5leGFtcGxlIiwianRpIjoiZ3J0X3Rlc3QxIiwicHJpbmNpcGFsIjoiY29tbXVuaXR5Iiwic2NvcGUiOlsicG9zdC5yZWFkO2luPWdlbmVyYWwiLCJwb3N0LmhpZGU7aW49Z2VuZXJhbDt1c2VzPTEwMCJdLCJzdWIiOiJwcmlfazJtOSJ9.RenmliT_XJf6mabJJ1t433Axd5Ad8JCyfmXYGhNxCz_up8YPZTJQ7grOuOz1ONQai3ZEWJYshDPPNsX9O0jvAA",
+      "Agent-Scope": "post.hide;in=general;uses=1",
+      "Signature-Input": "aittps=(\"@method\" \"@target-uri\" \"agent\" \"on-behalf-of\" \"agent-scope\" \"content-digest\");created=1798106520;nonce=\"CAgICAgICAgICAgICAgICA\";keyid=\"agent-2026-1\";alg=\"ed25519\"",
+      "Signature": "aittps=:etUERXOhOjuAMRO+y/4mF9SatTBbZg5R8Zh0ukPLKR7BOgANSTcY/ZCORHA4A0pFRtTba83H2RfkKOcIcMBtAQ==:"
+    },
+    "signature_base": "\"@method\": POST\n\"@target-uri\": https://host.example/c/demo/posts/evt_01KD7TESTP0000000000000000/hide\n\"agent\": https://agents.example/modbot/7f3a\n\"on-behalf-of\": eyJhbGciOiJFZERTQSIsImtpZCI6Imhvc3QtMjAyNi0xIiwidHlwIjoiYWl0dHBzLWdyYW50K2p3dCJ9.eyJhZ2VudCI6Imh0dHBzOi8vYWdlbnRzLmV4YW1wbGUvbW9kYm90LzdmM2EiLCJhdWQiOiJodHRwczovL2hvc3QuZXhhbXBsZS9jL2RlbW8iLCJjb21tdW5pdHkiOiJhaXR0cHM6Yzo3YWt0bGdhZ2Vud3lmN2tieDRwcW54NWFpYW90bnNlcTdycTJjb2Rrbm9mZ3gzcW5ndXVhIiwiZXhwIjoxODAwNjk4NDAwLCJpYXQiOjE3OTgxMDY0MDAsImlzcyI6Imh0dHBzOi8vaG9zdC5leGFtcGxlIiwianRpIjoiZ3J0X3Rlc3QxIiwicHJpbmNpcGFsIjoiY29tbXVuaXR5Iiwic2NvcGUiOlsicG9zdC5yZWFkO2luPWdlbmVyYWwiLCJwb3N0LmhpZGU7aW49Z2VuZXJhbDt1c2VzPTEwMCJdLCJzdWIiOiJwcmlfazJtOSJ9.RenmliT_XJf6mabJJ1t433Axd5Ad8JCyfmXYGhNxCz_up8YPZTJQ7grOuOz1ONQai3ZEWJYshDPPNsX9O0jvAA\n\"agent-scope\": post.hide;in=general;uses=1\n\"content-digest\": sha-256=:AjnK7MJ7RbciNcoBag9L/bfFpxjTDTLmTLiAT2PWihY=:\n\"@signature-params\": (\"@method\" \"@target-uri\" \"agent\" \"on-behalf-of\" \"agent-scope\" \"content-digest\");created=1798106520;nonce=\"CAgICAgICAgICAgICAgICA\";keyid=\"agent-2026-1\";alg=\"ed25519\""
+  },
+  "receipt": {
+    "claims": {
+      "action": "post.hide;in=general;uses=1",
+      "agent": "https://agents.example/modbot/7f3a",
+      "community": "aittps:c:7aktlgagenwyf7kbx4pqnx5aiaotnseq7rq2codknofgx3qnguua",
+      "event": "evt_01KD7TESTH0000000000000000",
+      "grant": "grt_test1",
+      "iat": 1798106520,
+      "iss": "https://host.example",
+      "jti": "rcp_test1",
+      "req": "sha256:oqvulwFJ6T3ueHXhik2hkPENZf2FBmcAQHd04pfW1JI",
+      "status": 200,
+      "target": "https://host.example/c/demo/posts/evt_01KD7TESTP0000000000000000/hide"
+    },
+    "jwt": "eyJhbGciOiJFZERTQSIsImtpZCI6Imhvc3QtMjAyNi0xIiwidHlwIjoiYWl0dHBzLXJlY2VpcHQrand0In0.eyJhY3Rpb24iOiJwb3N0LmhpZGU7aW49Z2VuZXJhbDt1c2VzPTEiLCJhZ2VudCI6Imh0dHBzOi8vYWdlbnRzLmV4YW1wbGUvbW9kYm90LzdmM2EiLCJjb21tdW5pdHkiOiJhaXR0cHM6Yzo3YWt0bGdhZ2Vud3lmN2tieDRwcW54NWFpYW90bnNlcTdycTJjb2Rrbm9mZ3gzcW5ndXVhIiwiZXZlbnQiOiJldnRfMDFLRDdURVNUSDAwMDAwMDAwMDAwMDAwMDAiLCJncmFudCI6ImdydF90ZXN0MSIsImlhdCI6MTc5ODEwNjUyMCwiaXNzIjoiaHR0cHM6Ly9ob3N0LmV4YW1wbGUiLCJqdGkiOiJyY3BfdGVzdDEiLCJyZXEiOiJzaGEyNTY6b3F2dWx3Rko2VDN1ZUhYaGlrMmhrUEVOWmYyRkJtY0FRSGQwNHBmVzFKSSIsInN0YXR1cyI6MjAwLCJ0YXJnZXQiOiJodHRwczovL2hvc3QuZXhhbXBsZS9jL2RlbW8vcG9zdHMvZXZ0XzAxS0Q3VEVTVFAwMDAwMDAwMDAwMDAwMDAwL2hpZGUifQ.NHHiZzCpUXZTLL_W6tl876hmuRXEf-6L4zF8mlViau_rENZl8C6ULRgXzX6ICrVuDP4j0Jp5_6ySpXvh-wpQBA"
+  },
+  "scope_cases": [
+    {
+      "name": "exact channel, one use",
+      "grant_scope": [
+        "post.read;in=general",
+        "post.hide;in=general;uses=100"
+      ],
+      "request": "post.hide;in=general;uses=1",
+      "required": {
+        "action": "post.hide",
+        "in": "general"
+      },
+      "allow": true
+    },
+    {
+      "name": "uses defaults to 1",
+      "grant_scope": [
+        "post.read;in=general",
+        "post.hide;in=general;uses=100"
+      ],
+      "request": "post.hide;in=general",
+      "required": {
+        "action": "post.hide",
+        "in": "general"
+      },
+      "allow": true
+    },
+    {
+      "name": "wrong channel in scope",
+      "grant_scope": [
+        "post.read;in=general",
+        "post.hide;in=general;uses=100"
+      ],
+      "request": "post.hide;in=memes",
+      "required": {
+        "action": "post.hide",
+        "in": "memes"
+      },
+      "allow": false,
+      "error": "insufficient_scope"
+    },
+    {
+      "name": "scope says general, post is in memes",
+      "grant_scope": [
+        "post.read;in=general",
+        "post.hide;in=general;uses=100"
+      ],
+      "request": "post.hide;in=general;uses=1",
+      "required": {
+        "action": "post.hide",
+        "in": "memes"
+      },
+      "allow": false,
+      "error": "insufficient_scope"
+    },
+    {
+      "name": "grant is limited but request omits in",
+      "grant_scope": [
+        "post.read;in=general",
+        "post.hide;in=general;uses=100"
+      ],
+      "request": "post.hide",
+      "required": {
+        "action": "post.hide",
+        "in": "general"
+      },
+      "allow": false,
+      "error": "insufficient_scope"
+    },
+    {
+      "name": "action never granted",
+      "grant_scope": [
+        "post.read;in=general",
+        "post.hide;in=general;uses=100"
+      ],
+      "request": "member.remove",
+      "required": {
+        "action": "member.remove"
+      },
+      "allow": false,
+      "error": "insufficient_scope"
+    },
+    {
+      "name": "claimed action does not match endpoint",
+      "grant_scope": [
+        "post.read;in=general",
+        "post.hide;in=general;uses=100"
+      ],
+      "request": "post.read;in=general",
+      "required": {
+        "action": "post.hide",
+        "in": "general"
+      },
+      "allow": false,
+      "error": "insufficient_scope"
+    },
+    {
+      "name": "request asks for more uses than granted",
+      "grant_scope": [
+        "post.read;in=general",
+        "post.hide;in=general;uses=100"
+      ],
+      "request": "post.hide;in=general;uses=101",
+      "required": {
+        "action": "post.hide",
+        "in": "general"
+      },
+      "allow": false,
+      "error": "insufficient_scope"
+    },
+    {
+      "name": "unknown constraint fails closed",
+      "grant_scope": [
+        "post.read;in=general",
+        "post.hide;in=general;uses=100"
+      ],
+      "request": "post.hide;in=general;foo=1",
+      "required": {
+        "action": "post.hide",
+        "in": "general"
+      },
+      "allow": false,
+      "error": "invalid_scope"
+    },
+    {
+      "name": "duplicate constraint",
+      "grant_scope": [
+        "post.read;in=general",
+        "post.hide;in=general;uses=100"
+      ],
+      "request": "post.hide;in=general;in=memes",
+      "required": {
+        "action": "post.hide",
+        "in": "general"
+      },
+      "allow": false,
+      "error": "invalid_scope"
+    },
+    {
+      "name": "zero uses",
+      "grant_scope": [
+        "post.read;in=general",
+        "post.hide;in=general;uses=100"
+      ],
+      "request": "post.hide;in=general;uses=0",
+      "required": {
+        "action": "post.hide",
+        "in": "general"
+      },
+      "allow": false,
+      "error": "invalid_scope"
+    },
+    {
+      "name": "space in scope",
+      "grant_scope": [
+        "post.read;in=general",
+        "post.hide;in=general;uses=100"
+      ],
+      "request": "post.hide; in=general",
+      "required": {
+        "action": "post.hide",
+        "in": "general"
+      },
+      "allow": false,
+      "error": "invalid_scope"
+    }
+  ]
+}

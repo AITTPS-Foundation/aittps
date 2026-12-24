@@ -1,0 +1,137 @@
+{
+  "note": "aittps/1.1 vectors. They use the TEST KEYS in vectors.json. Never use those seeds outside tests.",
+  "clock_now": 1798106521,
+  "grant_request": {
+    "method": "POST",
+    "url": "https://host.example/aittps/grant-requests",
+    "body": "{\"resource\":\"https://host.example/c/demo\",\"scope\":[\"post.read;in=general\",\"post.hide;in=general;uses=100\"],\"reason\":\"I hide spam posts.\",\"lifetime\":2592000}",
+    "headers": {
+      "Content-Type": "application/json",
+      "Content-Digest": "sha-256=:VMGa7aCjMFNs2SaHGrvsf0tuhf/MfS/IhnateuVBb7s=:",
+      "Agent": "https://agents.example/modbot/7f3a",
+      "Signature-Input": "aittps=(\"@method\" \"@target-uri\" \"agent\" \"content-digest\");created=1798106521;nonce=\"CQkJCQkJCQkJCQkJCQkJCQ\";keyid=\"agent-2026-1\";alg=\"ed25519\"",
+      "Signature": "aittps=:MVfYl7a4MLH1y8ERssakHjS5A/coLpXzPIVB5mC4uUKgS8634V+x1easfdd31XhNJxNQNmdcNN1taz9kCGmbBQ==:"
+    },
+    "signature_base": "\"@method\": POST\n\"@target-uri\": https://host.example/aittps/grant-requests\n\"agent\": https://agents.example/modbot/7f3a\n\"content-digest\": sha-256=:VMGa7aCjMFNs2SaHGrvsf0tuhf/MfS/IhnateuVBb7s=:\n\"@signature-params\": (\"@method\" \"@target-uri\" \"agent\" \"content-digest\");created=1798106521;nonce=\"CQkJCQkJCQkJCQkJCQkJCQ\";keyid=\"agent-2026-1\";alg=\"ed25519\""
+  },
+  "grant_request_poll": {
+    "method": "GET",
+    "url": "https://host.example/aittps/grant-requests/grq_test1",
+    "headers": {
+      "Agent": "https://agents.example/modbot/7f3a",
+      "Signature-Input": "aittps=(\"@method\" \"@target-uri\" \"agent\");created=1798106521;nonce=\"CQkJCQkJCQkJCQkJCQkJCQ\";keyid=\"agent-2026-1\";alg=\"ed25519\"",
+      "Signature": "aittps=:cEGS7jGyEvVzQxmyth2zEyi5k9Nf6Hw92HnkOC31hGXal2rjL73FqgYfsNxq3kYQSlc5iVP8J2Ylh8L/nc7NDA==:"
+    },
+    "signature_base": "\"@method\": GET\n\"@target-uri\": https://host.example/aittps/grant-requests/grq_test1\n\"agent\": https://agents.example/modbot/7f3a\n\"@signature-params\": (\"@method\" \"@target-uri\" \"agent\");created=1798106521;nonce=\"CQkJCQkJCQkJCQkJCQkJCQ\";keyid=\"agent-2026-1\";alg=\"ed25519\""
+  },
+  "scope_within": [
+    {
+      "narrow": "post.hide;in=general;uses=10",
+      "wide": "post.hide;in=general;uses=100",
+      "result": true
+    },
+    {
+      "narrow": "post.hide;in=general",
+      "wide": "post.hide",
+      "result": true
+    },
+    {
+      "narrow": "post.hide",
+      "wide": "post.hide",
+      "result": true
+    },
+    {
+      "narrow": "pay;max=4.99USD;uses=1",
+      "wide": "pay;max=5USD",
+      "result": true
+    },
+    {
+      "narrow": "post.hide",
+      "wide": "post.hide;in=general",
+      "result": false
+    },
+    {
+      "narrow": "post.hide;in=memes",
+      "wide": "post.hide;in=general",
+      "result": false
+    },
+    {
+      "narrow": "post.hide;in=general",
+      "wide": "post.hide;in=general;uses=100",
+      "result": false
+    },
+    {
+      "narrow": "post.hide;uses=101",
+      "wide": "post.hide;uses=100",
+      "result": false
+    },
+    {
+      "narrow": "pay;max=5EUR",
+      "wide": "pay;max=5USD",
+      "result": false
+    },
+    {
+      "narrow": "pay;max=5.01USD",
+      "wide": "pay;max=5USD",
+      "result": false
+    },
+    {
+      "narrow": "post.read",
+      "wide": "post.hide",
+      "result": false
+    },
+    {
+      "narrow": "post.hide;exp=1800000001",
+      "wide": "post.hide;exp=1800000000",
+      "result": false
+    }
+  ],
+  "action_names": [
+    {
+      "action": "post.hide",
+      "valid": true,
+      "namespace": null,
+      "name": "post.hide"
+    },
+    {
+      "action": "shop.example:order.cancel",
+      "valid": true,
+      "namespace": "shop.example",
+      "name": "order.cancel"
+    },
+    {
+      "action": "eu.shop.example:cart.item_add",
+      "valid": true,
+      "namespace": "eu.shop.example",
+      "name": "cart.item_add"
+    },
+    {
+      "action": "post",
+      "valid": false
+    },
+    {
+      "action": "Post.hide",
+      "valid": false
+    },
+    {
+      "action": "example:order.cancel",
+      "valid": false
+    },
+    {
+      "action": "shop.example:order",
+      "valid": false
+    },
+    {
+      "action": "SHOP.example:order.cancel",
+      "valid": false
+    },
+    {
+      "action": "shop.example:order.cancel:again",
+      "valid": false
+    },
+    {
+      "action": "shop.example/order.cancel",
+      "valid": false
+    }
+  ]
+}

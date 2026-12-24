@@ -1,0 +1,14 @@
+{
+  "name": "@aittps/agent",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "aittps agent SDK: sign and send requests, verify receipts.",
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "dependencies": {
+    "@aittps/core": "*"
+  },
+  "license": "Apache-2.0"
+}

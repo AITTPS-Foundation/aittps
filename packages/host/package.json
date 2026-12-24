@@ -1,0 +1,25 @@
+{
+  "name": "@aittps/host",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "aittps host: HTTP routes and storage adapters.",
+  "exports": {
+    ".": "./src/index.ts",
+    "./node": "./src/node.ts",
+    "./postgres": "./src/postgres.ts"
+  },
+  "dependencies": {
+    "@aittps/communities": "*",
+    "@aittps/core": "*"
+  },
+  "peerDependencies": {
+    "pg": ">=8"
+  },
+  "peerDependenciesMeta": {
+    "pg": {
+      "optional": true
+    }
+  },
+  "license": "Apache-2.0"
+}

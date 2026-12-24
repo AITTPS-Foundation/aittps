@@ -1,0 +1,14 @@
+{
+  "name": "@aittps/communities",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "communities/1: genesis, events, roles, grants, takedowns, export.",
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "dependencies": {
+    "@aittps/core": "*"
+  },
+  "license": "Apache-2.0"
+}

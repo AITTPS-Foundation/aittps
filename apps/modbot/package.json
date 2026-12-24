@@ -1,0 +1,15 @@
+{
+  "name": "@aittps/modbot",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "The example moderator agent: hides spam posts in the channels it was granted.",
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "dependencies": {
+    "@aittps/agent": "*",
+    "@aittps/core": "*"
+  },
+  "license": "Apache-2.0"
+}

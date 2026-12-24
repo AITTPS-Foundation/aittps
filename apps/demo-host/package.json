@@ -1,0 +1,18 @@
+{
+  "name": "@aittps/demo-host",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "A small aittps host for the demo and tests. Not for production: logins are in memory and it fetches agent documents from localhost.",
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "dependencies": {
+    "@aittps/agent": "*",
+    "@aittps/communities": "*",
+    "@aittps/core": "*",
+    "@aittps/host": "*",
+    "@aittps/modbot": "*"
+  },
+  "license": "Apache-2.0"
+}
