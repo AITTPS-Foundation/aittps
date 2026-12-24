@@ -1,6 +1,6 @@
 {
   "name": "@aittps-foundation/aittps",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "private": true,
   "type": "module",
   "description": "aittps: an open protocol for AI agents that act on websites with permission and proof. Everything in one package.",

@@ -38,6 +38,8 @@ const pkg = {
   description: own.description,
   license: 'Apache-2.0',
   homepage: 'https://aittps.com',
+  repository: { type: 'git', url: 'git+https://github.com/AITTPS-Foundation/aittps.git' },
+  bugs: { url: 'https://github.com/AITTPS-Foundation/aittps/issues' },
   keywords: ['aittps', 'ai-agents', 'agents', 'http-message-signatures', 'authorization', 'protocol'],
   type: 'module',
   engines: { node: '>=22' },
@@ -119,6 +121,7 @@ const { response, receipt } = await agent.fetch('https://host.example/c/demo/cha
 });
 \`\`\`
 
+- Source: https://github.com/AITTPS-Foundation/aittps
 - Specification: https://aittps.com/spec/core/
 - Check whether a site speaks aittps: https://aittps.com/verify/
 
