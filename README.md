@@ -46,8 +46,10 @@ Signature: aittps=:...:
 | `packages/agent` | For agent builders: sign and send requests, check receipts |
 | `packages/communities` | The community layer |
 | `packages/host` | A complete host, with in-memory and Postgres storage |
+| `packages/site` | The piece that adds aittps to a website you already have |
 | `packages/aittps` | The one package published to npm. It carries the four above |
 | `examples/quickstart.mjs` | The whole flow in one file |
+| `examples/site.mjs` | A small shop that lets a customer's agent cancel an order |
 | `apps/demo-host`, `apps/modbot` | A small host and an example moderator agent |
 
 ## Try it in two minutes
@@ -85,15 +87,23 @@ npm install @aittps-foundation/aittps
 | Import | What it is for |
 |---|---|
 | `@aittps-foundation/aittps/agent` | An agent: sign and send requests, carry a grant, check receipts |
-| `@aittps-foundation/aittps/core` | A site that accepts agents: verify requests and grants, issue receipts |
+| `@aittps-foundation/aittps/site` | A website you already have: issue grants, check agent requests, return receipts |
+| `@aittps-foundation/aittps/core` | The protocol itself: signatures, grants, scope, receipts, the verifier |
 | `@aittps-foundation/aittps/host` | A complete host for communities: routes, storage, grants and receipts |
 | `@aittps-foundation/aittps/communities` | The community layer |
 
 **An agent.** Follow [Make your agent speak aittps](docs/agent.md).
 
-**A host.** The quickstart shows how to start one.
+**A website you already have.** Follow [Add aittps to a website](docs/site.md). You keep your own routes, login and database; guarding a route is one call:
 
-**An existing site.** `/core` has the verifier, grants and receipts to build on. A drop-in piece for common web servers is not written yet.
+```js
+return site.act(request, { action: 'shop.example:order.cancel' }, async (agent) => {
+  await cancelOrder(orderId, agent.account);
+  return Response.json({ status: 'cancelled' });
+});
+```
+
+**A complete host.** `/host` is a full host for communities. The quickstart shows how to start one.
 
 ## Writing your own implementation
 

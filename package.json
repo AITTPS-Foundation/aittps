@@ -15,6 +15,7 @@
     "test": "vitest run",
     "typecheck": "tsc -p tsconfig.json",
     "quickstart": "tsx examples/quickstart.mjs",
+    "example:site": "tsx examples/site.mjs",
     "demo": "tsx apps/demo-host/src/demo.ts",
     "build": "node scripts/build-packages.mjs"
   },

@@ -8,5 +8,11 @@
     "outDir": ".build",
     "sourceMap": false
   },
-  "include": ["packages/core/src", "packages/agent/src", "packages/communities/src", "packages/host/src"]
+  "include": [
+    "packages/core/src",
+    "packages/agent/src",
+    "packages/communities/src",
+    "packages/host/src",
+    "packages/site/src"
+  ]
 }

@@ -27,7 +27,13 @@ try {
   for (const expected of ['status: approved', '201, receipt for post.create', '403 insufficient_scope', '401 revoked']) {
     if (!output.includes(expected)) throw new Error(`The quickstart did not print "${expected}".`);
   }
-  console.log('ok: the packed package installed and the quickstart ran on it');
+  cpSync(join(root, 'examples', 'site.mjs'), join(work, 'site.mjs'));
+  const siteOutput = execFileSync(process.execPath, ['site.mjs'], { cwd: work, encoding: 'utf8' });
+  process.stdout.write(siteOutput);
+  for (const expected of ['200 {"order":"1001","status":"cancelled"}', 'receipt rcp_', '401 revoked']) {
+    if (!siteOutput.includes(expected)) throw new Error(`The site example did not print "${expected}".`);
+  }
+  console.log('ok: the packed package installed and both examples ran on it');
 } finally {
   rmSync(work, { recursive: true, force: true });
 }

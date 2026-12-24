@@ -4,14 +4,14 @@
 //
 // Inside this repository the code is four workspaces that run straight from TypeScript source.
 // What is published is one package, @aittps-foundation/aittps, as plain JavaScript with type
-// declarations. Each workspace becomes a subpath of it: /core, /agent, /communities, /host.
+// declarations. Each workspace becomes a subpath of it: /core, /agent, /site, /host, /communities.
 import { execFileSync } from 'node:child_process';
 import { cpSync, existsSync, mkdirSync, readdirSync, readFileSync, rmSync, statSync, writeFileSync } from 'node:fs';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), '..');
-const PARTS = ['core', 'agent', 'communities', 'host'];
+const PARTS = ['core', 'agent', 'communities', 'host', 'site'];
 const own = JSON.parse(readFileSync(join(root, 'packages', 'aittps', 'package.json'), 'utf8'));
 const out = join(root, 'build', 'aittps');
 
@@ -53,6 +53,8 @@ const pkg = {
     './host': entry('host/index'),
     './host/node': entry('host/node'),
     './host/postgres': entry('host/postgres'),
+    './site': entry('site/index'),
+    './site/node': entry('site/node'),
   },
   files: ['dist', 'README.md', 'LICENSE', 'NOTICE'],
   peerDependencies: { pg: '>=8' },
@@ -89,7 +91,8 @@ Needs Node 22 or later.
 | Import | What it is for |
 |---|---|
 | \`${own.name}/agent\` | An agent: sign and send requests, carry a grant, check receipts |
-| \`${own.name}/core\` | A site that accepts agents: verify requests and grants, issue receipts. Also the main entry |
+| \`${own.name}/site\` | A website you already have: issue grants, check agent requests, return receipts |
+| \`${own.name}/core\` | The protocol itself: signatures, grants, scope, receipts, the verifier. Also the main entry |
 | \`${own.name}/host\` | A complete host: HTTP routes, with in-memory and Postgres storage |
 | \`${own.name}/communities\` | The community layer: roles, moderation, a signed event log, export |
 
